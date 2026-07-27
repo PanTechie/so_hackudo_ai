@@ -8,10 +8,12 @@ dependencies = [
     "agno>=2.6.12",
     "ddgs>=9.14.4",
     "duckduckgo-search>=8.1.1",
+    "fastapi>=0.140.7",
     "httpx>=0.28.1",
     "lancedb>=0.34.0",
     "openai>=2.41.0",
     "python-dotenv>=1.2.2",
+    "sqlalchemy>=2.0.51",
     "tantivy>=0.26.0",
 ]
 
