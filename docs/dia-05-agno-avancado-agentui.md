@@ -28,7 +28,7 @@ Quando ativamos `reasoning`, o agente executa um ciclo interno de **pensar antes
 - Raciocínio auditável — você vê o processo de pensamento
 
 ```python
-# reasoning_agent.py
+# exemplos/dia05/reasoning_agent.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -99,7 +99,7 @@ Um único agente generalista é bom. Mas para tarefas complexas, é mais eficaz 
 ### Exemplo: Time de Resposta a Incidentes
 
 ```python
-# team_soc.py
+# exemplos/dia05/team_soc.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -198,7 +198,7 @@ uv add lancedb tantivy
 ```
 
 ```python
-# agente_com_knowledge.py
+# exemplos/dia05/agente_com_knowledge.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -312,7 +312,7 @@ Um Workflow no Agno é uma sequência **determinística** de etapas, onde cada e
 No Agno 2.x, um `Workflow` é montado a partir de uma lista de **`Step`**, e cada step tem um **`executor`** — uma função que recebe um `StepInput` e devolve um `StepOutput`. Não existe mais a subclasse de `Workflow` com `run()` gerador nem os objetos `RunResponse`/`RunEvent` da v1.
 
 ```python
-# workflow_triagem.py
+# exemplos/dia05/workflow_triagem.py
 from pathlib import Path
 from dotenv import load_dotenv
 from agno.agent import Agent

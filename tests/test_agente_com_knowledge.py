@@ -2,7 +2,7 @@ import ast
 from pathlib import Path
 
 
-SOURCE_PATH = Path(__file__).parents[1] / "agente_com_knowledge.py"
+SOURCE_PATH = Path(__file__).parents[1] / "exemplos" / "dia05" / "agente_com_knowledge.py"
 
 
 def _calls_by_name(tree: ast.AST, name: str) -> list[ast.Call]:

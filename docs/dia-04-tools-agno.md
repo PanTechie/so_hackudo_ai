@@ -125,7 +125,7 @@ uv add httpx
 ### Tool: Verificar IP no AbuseIPDB
 
 ```python
-# tools/threat_intel.py
+# exemplos/dia04/tools/threat_intel.py
 import httpx
 import os
 from agno.tools import tool
@@ -210,7 +210,7 @@ Sem o decorator, é só uma função Python comum — o modelo não sabe que ela
 ## 3. Agente de Threat Intelligence Completo
 
 ```python
-# agente_threat_intel.py
+# exemplos/dia04/agente_threat_intel.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -253,7 +253,7 @@ agente_ti.print_response(
 Nos dias anteriores o chat mantinha memória durante a execução com `add_history_to_context`. Mas ao reiniciar o script, perdia tudo. Com um banco (`SqliteDb`) a memória persiste entre execuções:
 
 ```python
-# chat_persistente.py
+# exemplos/dia04/chat_persistente.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -282,14 +282,14 @@ agente.cli_app(session_id="sessao-principal", markdown=True)
 
 ```bash
 # Execução 1
-uv run python chat_persistente.py
+uv run python exemplos/dia04/chat_persistente.py
 > Você: Meu nome é Carlos, sou analista L2 no SOC.
 > Agente: Olá Carlos!
 
 # Ctrl+C — encerra
 
 # Execução 2 — processo novo, memória preservada
-uv run python chat_persistente.py
+uv run python exemplos/dia04/chat_persistente.py
 > Você: Qual é o meu nome?
 > Agente: Seu nome é Carlos, você é analista L2 no SOC.
 ```
@@ -297,7 +297,7 @@ uv run python chat_persistente.py
 ### Múltiplas sessões (um agente, vários analistas)
 
 ```python
-# multi_sessao.py
+# exemplos/dia04/multi_sessao.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat

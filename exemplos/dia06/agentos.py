@@ -1,3 +1,6 @@
+# exemplos/dia06/agentos.py
+# Dia 6 — AgentOS: serve 3 agentes via HTTP (porta 7777) para AgentUI/Gradio
+# Rode a partir da raiz:  uv run python exemplos/dia06/agentos.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat

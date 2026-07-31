@@ -1,3 +1,6 @@
+# exemplos/dia05/workflow_triagem.py
+# Dia 5 — Workflow determinístico de triagem (classificação → enriquecimento → ticket)
+# Rode a partir da raiz:  uv run python exemplos/dia05/workflow_triagem.py
 from pathlib import Path
 
 from dotenv import load_dotenv

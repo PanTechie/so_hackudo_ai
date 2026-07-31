@@ -78,7 +78,7 @@ Representa as **respostas anteriores** do modelo. Quando mantemos histórico de 
 Sem persistência, cada chamada começa do zero. O Agno resolve isso com o parâmetro `add_history_to_context`:
 
 ```python
-# chat.py
+# exemplos/dia02/chat.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -102,7 +102,7 @@ agente.cli_app(markdown=True)
 ```
 
 ```bash
-uv run python chat.py
+uv run python exemplos/dia02/chat.py
 ```
 
 **Testando a memória:**
@@ -157,6 +157,7 @@ Temperatura 1.5 → pode escolher qualquer um, mesmo os improváveis
 ### Como configurar no Agno
 
 ```python
+# exemplos/dia02/temperatura.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -231,7 +232,7 @@ No Agno, isso é controlado via `reasoning=True`:
 ### Exemplo com thinking
 
 ```python
-# thinking.py
+# exemplos/dia02/thinking.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -284,7 +285,7 @@ O Agno permite adicionar busca na web como uma **tool** do agente. Isso resolve 
 - Notícias sobre grupos de ameaça ativos
 
 ```python
-# search_agent.py
+# exemplos/dia02/search_agent.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -321,7 +322,7 @@ agente.print_response(
 ## 6. Chat Completo com Todas as Features
 
 ```python
-# chat_completo.py
+# exemplos/dia02/chat_completo.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat

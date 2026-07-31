@@ -1,3 +1,6 @@
+# exemplos/dia05/team_soc.py
+# Dia 5 — Team de agentes especializados (Incident Response) em modo coordinate
+# Rode a partir da raiz:  uv run python exemplos/dia05/team_soc.py
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from agno.team import Team, TeamMode
