@@ -1,3 +1,7 @@
+# exemplos/dia05/agente_com_knowledge.py
+# Dia 5 — Knowledge base (RAG) com LanceDb. Modelo: NVIDIA DeepSeek (variação do curso;
+# a aula usa OpenAIChat — troque o model se preferir seguir o .md à risca).
+# Rode a partir da raiz:  uv run python exemplos/dia05/agente_com_knowledge.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.nvidia import Nvidia

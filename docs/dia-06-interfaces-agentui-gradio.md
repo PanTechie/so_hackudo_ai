@@ -47,7 +47,7 @@ uv add "fastapi[standard]" sqlalchemy
 ```
 
 ```python
-# agentos.py
+# exemplos/dia06/agentos.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -122,7 +122,7 @@ if __name__ == "__main__":
 > 💡 **Mudanças da API v2:** o `AgentOS` agora vem de **`agno.os`** (não `agno.app.agentOS`); o banco é **`SqliteDb`** (de `agno.db.sqlite`) passado em **`db=`**; e o identificador do agente é **`id=`** (não `agent_id=`).
 
 ```bash
-uv run python agentos.py
+uv run python exemplos/dia06/agentos.py
 ```
 
 ```
@@ -317,7 +317,7 @@ uv add gradio
 ### Chat simples com Gradio
 
 ```python
-# gradio_chat.py
+# exemplos/dia06/gradio_chat.py
 import gradio as gr
 from dotenv import load_dotenv
 from agno.agent import Agent
@@ -367,7 +367,7 @@ if __name__ == "__main__":
 ```
 
 ```bash
-uv run python gradio_chat.py
+uv run python exemplos/dia06/gradio_chat.py
 ```
 
 Abra http://localhost:7860 — interface pronta, sem Node.js.
@@ -379,7 +379,7 @@ Abra http://localhost:7860 — interface pronta, sem Node.js.
 Você pode criar uma interface com abas para múltiplos agentes:
 
 ```python
-# gradio_multi_agente.py
+# exemplos/dia06/gradio_multi_agente.py
 import gradio as gr
 from dotenv import load_dotenv
 from agno.agent import Agent
@@ -438,7 +438,7 @@ if __name__ == "__main__":
 ### Gradio com streaming
 
 ```python
-# gradio_streaming.py
+# exemplos/dia06/gradio_streaming.py
 import gradio as gr
 from dotenv import load_dotenv
 from agno.agent import Agent

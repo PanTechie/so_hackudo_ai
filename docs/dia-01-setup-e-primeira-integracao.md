@@ -274,7 +274,7 @@ uv add python-dotenv agno openai
 Renomeie `hello.py` para `main.py` e escreva:
 
 ```python
-# main.py
+# exemplos/dia01/main.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -295,7 +295,7 @@ agente.print_response(
 > ⚠️ **Não esqueça o `load_dotenv()`.** Sem ele, o `.env` não é lido e o Agno não encontra a `OPENAI_API_KEY` — o erro mais comum de todos. O `load_dotenv()` deve vir **antes** de criar o agente.
 
 ```bash
-uv run python main.py
+uv run python exemplos/dia01/main.py
 ```
 
 ### Explicando o código
@@ -408,7 +408,7 @@ agente-seguranca/
 - [ ] `.env`, `.gitignore` e `.env.example` criados
 - [ ] `.env` não aparece no `git status`
 - [ ] `python-dotenv` e `agno` instalados
-- [ ] `main.py` rodando com sucesso (`uv run python main.py`)
+- [ ] `main.py` rodando com sucesso (`uv run python exemplos/dia01/main.py`)
 - [ ] Entendeu a diferença entre `gpt-5.4-mini`, `gpt-5.4`, `gpt-5.5` e `gpt-5.4-pro`
 
 ---
