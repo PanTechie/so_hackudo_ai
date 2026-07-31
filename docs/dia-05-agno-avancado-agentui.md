@@ -32,10 +32,11 @@ Quando ativamos `reasoning`, o agente executa um ciclo interno de **pensar antes
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
-from agno.reasoning import ReasoningAgent  # Wrapper de reasoning
 
 load_dotenv()
 
+# O reasoning é ativado pelo parâmetro reasoning=True do próprio Agent —
+# não existe classe separada a importar.
 agente = Agent(
     name="Analista Forense",
     model=OpenAIChat(id="gpt-5.6"),
@@ -201,15 +202,14 @@ uv add lancedb tantivy
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
-from agno.knowledge.text import TextKnowledgeBase
+from agno.knowledge.knowledge import Knowledge
 from agno.vectordb.lancedb import LanceDb
-from agno.embedder.openai import OpenAIEmbedder
+from agno.knowledge.embedder.openai import OpenAIEmbedder
 
 load_dotenv()
 
 # ── Criando a base de conhecimento ───────────────────────────────────
-knowledge_base = TextKnowledgeBase(
-    path="knowledge/",          # Pasta com seus documentos
+knowledge_base = Knowledge(
     vector_db=LanceDb(
         table_name="soc_knowledge",
         uri="tmp/lancedb",
@@ -218,8 +218,12 @@ knowledge_base = TextKnowledgeBase(
 )
 
 # Carrega os documentos na primeira execução
-# (nas próximas, já está no banco — comente esta linha)
-knowledge_base.load(recreate=False)
+# (nas próximas, skip_if_exists=True evita reprocessar)
+knowledge_base.insert(
+    name="SOC Documents",
+    path="knowledge/",       # Pasta com seus documentos
+    skip_if_exists=True,
+)
 
 # ── Agente que usa a knowledge base ──────────────────────────────────
 agente = Agent(
@@ -236,7 +240,11 @@ agente = Agent(
     search_knowledge=True,   # Permite ao agente buscar na knowledge base
     markdown=True,
 )
+```
 
+> 💡 **API de Knowledge no Agno 2.x:** use a classe genérica **`Knowledge`** (de `agno.knowledge.knowledge`) — as classes antigas por tipo (`TextKnowledgeBase`, `PDFKnowledgeBase`, etc.) foram unificadas. O embedder vem de **`agno.knowledge.embedder.openai`** (não mais `agno.embedder.openai`). Os documentos entram com **`.insert(name=..., path=..., skip_if_exists=True)`** — o antigo `.load(recreate=...)` não existe mais.
+
+```python
 agente.print_response(
     "Nosso playbook de ransomware diz para isolar o sistema imediatamente? "
     "Qual o procedimento completo?",
@@ -301,109 +309,89 @@ Um Workflow no Agno é uma sequência **determinística** de etapas, onde cada e
 
 **Exemplo em segurança:** Um workflow de triagem de alertas sempre executa os mesmos passos, na mesma ordem, para cada alerta.
 
+No Agno 2.x, um `Workflow` é montado a partir de uma lista de **`Step`**, e cada step tem um **`executor`** — uma função que recebe um `StepInput` e devolve um `StepOutput`. Não existe mais a subclasse de `Workflow` com `run()` gerador nem os objetos `RunResponse`/`RunEvent` da v1.
+
 ```python
 # workflow_triagem.py
+from pathlib import Path
 from dotenv import load_dotenv
-from typing import Iterator
-from agno.workflow import Workflow, RunResponse, RunEvent
 from agno.agent import Agent
+from agno.db.sqlite import SqliteDb
 from agno.models.openai import OpenAIChat
-from agno.storage.sqlite import SqliteStorage
+from agno.workflow import Workflow
+from agno.workflow.step import Step
+from agno.workflow.types import StepInput, StepOutput
 
 load_dotenv()
+Path("tmp").mkdir(parents=True, exist_ok=True)
 
-class TriagemAlertaWorkflow(Workflow):
-    """
-    Workflow de triagem de alertas de segurança em 3 etapas:
-    1. Classificação inicial (severidade e tipo)
-    2. Enriquecimento com contexto
-    3. Geração de ticket com ações
-    """
-    
-    description = "Pipeline de triagem automatizada de alertas de segurança"
-    
-    # ── Agentes especializados para cada etapa ────────────────────
-    classificador: Agent = Agent(
-        name="Classificador",
-        model=OpenAIChat(id="gpt-4o-mini"),
-        instructions=[
-            "Classifique o alerta em: tipo, severidade (CRÍTICO/ALTO/MÉDIO/BAIXO) e se é provável falso positivo",
-            "Responda em formato JSON: {tipo, severidade, falso_positivo, confianca}",
-        ],
-    )
-    
-    enriquecedor: Agent = Agent(
-        name="Enriquecedor",
-        model=OpenAIChat(id="gpt-4o-mini"),
-        instructions=[
-            "Adicione contexto ao alerta: técnicas MITRE ATT&CK, TTPs, possível impacto",
-            "Considere o histórico de alertas similares",
-        ],
-    )
-    
-    gerador_ticket: Agent = Agent(
-        name="Gerador de Ticket",
-        model=OpenAIChat(id="gpt-4o-mini"),
-        instructions=[
-            "Gere um ticket de incidente estruturado com: título, descrição, ações imediatas, responsável sugerido",
-            "Use linguagem clara para analistas L1 e L2",
-        ],
-    )
-    
-    def run(self, alerta: str) -> Iterator[RunResponse]:
-        """Executa o pipeline de triagem."""
-        
-        yield RunResponse(
-            event=RunEvent.workflow_started,
-            content=f"🔍 Iniciando triagem do alerta..."
-        )
-        
-        # ── Etapa 1: Classificação ────────────────────────────────
-        yield RunResponse(content="**Etapa 1/3: Classificação inicial**\n")
-        
-        classificacao = self.classificador.run(
-            f"Classifique este alerta:\n{alerta}",
-            stream=False,
-        )
-        resultado_class = classificacao.content
-        
-        yield RunResponse(content=f"Classificação: {resultado_class}\n\n")
-        
-        # ── Etapa 2: Enriquecimento ───────────────────────────────
-        yield RunResponse(content="**Etapa 2/3: Enriquecimento com contexto**\n")
-        
-        enriquecimento = self.enriquecedor.run(
-            f"Alerta original:\n{alerta}\n\nClassificação:\n{resultado_class}\n\n"
-            f"Adicione contexto de threat intelligence e técnicas MITRE ATT&CK.",
-            stream=False,
-        )
-        resultado_enrich = enriquecimento.content
-        
-        yield RunResponse(content=f"{resultado_enrich}\n\n")
-        
-        # ── Etapa 3: Geração do Ticket ───────────────────────────
-        yield RunResponse(content="**Etapa 3/3: Gerando ticket de incidente**\n")
-        
-        ticket = self.gerador_ticket.run(
-            f"Com base nesta análise completa, gere o ticket de incidente:\n\n"
-            f"Alerta: {alerta}\n"
-            f"Classificação: {resultado_class}\n"
-            f"Contexto: {resultado_enrich}",
-            stream=False,
-        )
-        
-        yield RunResponse(
-            event=RunEvent.workflow_completed,
-            content=ticket.content,
-        )
+# ── Agentes especializados para cada etapa ────────────────────────
+classificador = Agent(
+    name="Classificador",
+    model=OpenAIChat(id="gpt-4o-mini"),
+    instructions=[
+        "Classifique o alerta em: tipo, severidade (CRÍTICO/ALTO/MÉDIO/BAIXO) e se é provável falso positivo",
+        "Responda somente em JSON válido com: tipo, severidade, falso_positivo, confianca",
+    ],
+)
 
+enriquecedor = Agent(
+    name="Enriquecedor",
+    model=OpenAIChat(id="gpt-4o-mini"),
+    instructions=[
+        "Adicione contexto ao alerta: técnicas MITRE ATT&CK, TTPs, possível impacto",
+        "Considere a classificação recebida na análise",
+    ],
+)
 
-# Executando o workflow
-workflow = TriagemAlertaWorkflow(
-    storage=SqliteStorage(
-        table_name="triagem_workflow",
-        db_file="tmp/workflows.db",
-    ),
+gerador_ticket = Agent(
+    name="Gerador de Ticket",
+    model=OpenAIChat(id="gpt-4o-mini"),
+    instructions=[
+        "Gere um ticket estruturado: título, descrição, ações imediatas, responsável sugerido",
+        "Use linguagem clara para analistas L1 e L2",
+    ],
+)
+
+# ── Executores das etapas ─────────────────────────────────────────
+def executar_classificacao(step_input: StepInput) -> StepOutput:
+    alerta = str(step_input.input or "").strip()
+    if not alerta:
+        return StepOutput(content="Nenhum alerta foi fornecido.", success=False, stop=True)
+    resposta = classificador.run(f"Classifique este alerta:\n{alerta}", stream=False)
+    return StepOutput(content=str(resposta.content))
+
+def executar_enriquecimento(step_input: StepInput) -> StepOutput:
+    alerta = str(step_input.input or "")
+    classificacao = step_input.get_step_content("classificacao")
+    resposta = enriquecedor.run(
+        f"Alerta original:\n{alerta}\n\nClassificação:\n{classificacao}\n\n"
+        f"Adicione contexto de threat intelligence e técnicas MITRE ATT&CK.",
+        stream=False,
+    )
+    return StepOutput(content=str(resposta.content))
+
+def executar_geracao_ticket(step_input: StepInput) -> StepOutput:
+    alerta = str(step_input.input or "")
+    classificacao = step_input.get_step_content("classificacao")
+    enriquecimento = step_input.get_step_content("enriquecimento")
+    resposta = gerador_ticket.run(
+        f"Gere o ticket de incidente com base na análise:\n\n"
+        f"Alerta: {alerta}\nClassificação: {classificacao}\nContexto: {enriquecimento}",
+        stream=False,
+    )
+    return StepOutput(content=str(resposta.content))
+
+# ── Workflow: lista de Steps ──────────────────────────────────────
+workflow = Workflow(
+    name="Triagem de Alertas de Segurança",
+    description="Pipeline de classificação, enriquecimento e geração de ticket",
+    db=SqliteDb(session_table="triagem_workflow", db_file="tmp/workflows.db"),
+    steps=[
+        Step(name="classificacao", executor=executar_classificacao),
+        Step(name="enriquecimento", executor=executar_enriquecimento),
+        Step(name="geracao_ticket", executor=executar_geracao_ticket),
+    ],
 )
 
 alerta_exemplo = """
@@ -418,8 +406,13 @@ Método auth: password
 Tentativas anteriores: 47 (últimos 5 min)
 """
 
-workflow.print_response(alerta_exemplo, stream=True, markdown=True)
+if __name__ == "__main__":
+    workflow.print_response(
+        input=alerta_exemplo, stream=True, stream_events=True, markdown=True
+    )
 ```
+
+> 💡 **Como os steps trocam dados:** cada `Step` recebe um `StepInput`. `step_input.input` é a entrada original do workflow; `step_input.get_step_content("nome_do_step")` recupera a saída de um step anterior pelo nome. O executor sempre devolve um `StepOutput` (com `content`, e opcionalmente `success`/`stop` para interromper o pipeline).
 
 ---
 

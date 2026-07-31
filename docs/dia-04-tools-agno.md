@@ -35,9 +35,12 @@ from agno.tools.websearch import WebSearchTools
 O agente pode escrever e executar código Python para análise:
 
 ```python
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from agno.tools.python import PythonTools
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4-mini"),
@@ -247,14 +250,14 @@ agente_ti.print_response(
 
 ## 4. Memória Persistente entre Sessões
 
-Nos dias anteriores o chat mantinha memória durante a execução com `num_history_sessions`. Mas ao reiniciar o script, perdia tudo. Com `SqliteStorage` a memória persiste entre execuções:
+Nos dias anteriores o chat mantinha memória durante a execução com `add_history_to_context`. Mas ao reiniciar o script, perdia tudo. Com um banco (`SqliteDb`) a memória persiste entre execuções:
 
 ```python
 # chat_persistente.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
-from agno.storage.sqlite import SqliteStorage
+from agno.db.sqlite import SqliteDb
 
 load_dotenv()
 
@@ -262,17 +265,20 @@ agente = Agent(
     name="Blue Team Assistant",
     model=OpenAIChat(id="gpt-5.4-mini"),
     description="Analista de segurança blue team.",
-    db=SqliteStorage(
-        table_name="blue_team_chat",
+    db=SqliteDb(
+        session_table="blue_team_chat",
         db_file="tmp/agente.db",
     ),
-    num_history_sessions=10,
+    add_history_to_context=True,
+    num_history_runs=10,
     markdown=True,
 )
 
 # session_id fixo = mesma memória entre execuções
 agente.cli_app(session_id="sessao-principal", markdown=True)
 ```
+
+> 💡 No Agno 2.x a persistência vem do parâmetro **`db`** (não mais `storage`), e a classe é **`SqliteDb`** de `agno.db.sqlite` (não mais `SqliteStorage` de `agno.storage.sqlite`). A tabela é definida por **`session_table`**.
 
 ```bash
 # Execução 1
@@ -292,18 +298,22 @@ uv run python chat_persistente.py
 
 ```python
 # multi_sessao.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
-from agno.storage.sqlite import SqliteStorage
+from agno.db.sqlite import SqliteDb
 
-storage = SqliteStorage(table_name="sessoes_soc", db_file="tmp/sessoes.db")
+load_dotenv()
+
+db = SqliteDb(session_table="sessoes_soc", db_file="tmp/sessoes.db")
 
 def criar_sessao(analista_id: str) -> Agent:
     return Agent(
         model=OpenAIChat(id="gpt-5.4-mini"),
         description="Analista de segurança blue team.",
-        storage=storage,
-        num_history_sessions=5,
+        db=db,
+        add_history_to_context=True,
+        num_history_runs=5,
         markdown=True,
     )
 
