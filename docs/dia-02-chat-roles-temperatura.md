@@ -75,12 +75,15 @@ Representa as **respostas anteriores** do modelo. Quando mantemos histórico de 
 
 ### O problema do "amnésico" — e como o Agno resolve
 
-Sem persistência, cada chamada começa do zero. O Agno resolve isso com o parâmetro `add_history_to_messages`:
+Sem persistência, cada chamada começa do zero. O Agno resolve isso com o parâmetro `add_history_to_context`:
 
 ```python
 # chat.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4-mini"),
@@ -89,7 +92,8 @@ agente = Agent(
     1. Severidade: CRÍTICO | ALTO | MÉDIO | BAIXO
     2. Análise
     3. Ações recomendadas""",
-    num_history_sessions=10,       # ← quantas trocas lembrar
+    add_history_to_context=True,   # ← inclui o histórico da conversa no contexto
+    num_history_runs=10,           # ← quantas trocas anteriores lembrar
     markdown=True,
 )
 
@@ -153,8 +157,11 @@ Temperatura 1.5 → pode escolher qualquer um, mesmo os improváveis
 ### Como configurar no Agno
 
 ```python
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 # ✅ Triagem de comandos — temperatura baixa para classificação consistente
 agente_analise = Agent(
@@ -225,8 +232,11 @@ No Agno, isso é controlado via `reasoning=True`:
 
 ```python
 # thinking.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4"),
@@ -275,9 +285,12 @@ O Agno permite adicionar busca na web como uma **tool** do agente. Isso resolve 
 
 ```python
 # search_agent.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from agno.tools.websearch import WebSearchTools
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4-mini"),
@@ -309,9 +322,12 @@ agente.print_response(
 
 ```python
 # chat_completo.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from agno.tools.websearch import WebSearchTools
+
+load_dotenv()
 
 agente = Agent(
     name="Blue Team Assistant",
@@ -323,7 +339,8 @@ agente = Agent(
         "Quando precisar de informações atuais sobre CVEs ou IOCs, use a busca",
     ],
     tools=[WebSearchTools()],
-    num_history_sessions=10,
+    add_history_to_context=True,
+    num_history_runs=10,
     markdown=True,
 )
 
@@ -335,7 +352,7 @@ agente.cli_app(markdown=True)
 ## ✅ Checklist do Dia 3
 
 - [ ] Entendeu o que são `system`, `user` e `assistant` por baixo dos panos
-- [ ] Chat com histórico funcionando via Agno (`add_history_to_messages`)
+- [ ] Chat com histórico funcionando via Agno (`add_history_to_context=True` + `num_history_runs`)
 - [ ] Testou diferentes valores de temperatura e viu a diferença nas respostas
 - [ ] Agente com `reasoning=True` funcionando para análise complexa
 - [ ] Agente com `WebSearchTools` buscando CVEs em tempo real

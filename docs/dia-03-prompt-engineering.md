@@ -40,8 +40,11 @@ No Agno, o prompt vive em dois lugares: `description`/`instructions` (o system p
 ### ✅ Seja preciso, sem linguagem ambígua
 
 ```python
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente = Agent(model=OpenAIChat(id="gpt-5.4-mini"), markdown=True)
 
@@ -259,8 +262,11 @@ Para integrar a saída do modelo em sistemas automatizados (SIEM, tickets, dashb
 ```python
 # formato_json.py
 import json
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4-mini"),
@@ -296,8 +302,11 @@ except json.JSONDecodeError:
 
 ```python
 # template_relatorio.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 TEMPLATE = """## Relatório de Incidente
 
@@ -350,8 +359,11 @@ Leia o arquivo e inclua no prompt como contexto:
 ```python
 # arquivo_txt.py
 from pathlib import Path
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4"),
@@ -393,8 +405,11 @@ uv add pymupdf
 ```python
 # arquivo_pdf.py
 import fitz  # pymupdf
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4"),
@@ -427,9 +442,12 @@ O Agno suporta imagens nativamente via o parâmetro `images`:
 
 ```python
 # arquivo_imagem.py
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
 from agno.media import Image
+
+load_dotenv()
 
 agente = Agent(
     model=OpenAIChat(id="gpt-5.4"),  # Modelo com suporte a visão
@@ -457,8 +475,11 @@ agente.print_response(
 ```python
 # triagem_alertas.py
 import json
+from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
+
+load_dotenv()
 
 agente_triagem = Agent(
     model=OpenAIChat(id="gpt-5.4-mini"),
