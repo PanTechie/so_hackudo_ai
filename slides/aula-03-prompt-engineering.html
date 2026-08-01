@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 03 — Prompt Engineering · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="03 · PROMPT ENG.">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 03 · Comunicação</div>
+      <h1>Prompt<br>Engineering</h1>
+      <p class="sub">Prompts precisos, saída estruturada e arquivos como input.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>03 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">A analogia</div>
+      <h2>Um prompt é como uma <span class="em">regra de SIEM</span></h2>
+      <p class="lead">Uma regra ruim gera ruído ou perde eventos críticos. Um prompt ruim gera respostas vagas ou incorretas. <b class="ink">A qualidade da saída depende da qualidade da entrada.</b></p>
+      <ul class="checks mt-4">
+        <li><span class="n">→</span><span>Seja <b>preciso</b>, sem linguagem ambígua.</span></li>
+        <li><span class="n">→</span><span>Denso em informação, não em palavras. Instruções no início/fim, dados no meio.</span></li>
+        <li><span class="n">→</span><span>Separe <b>contexto</b> de <b>instrução</b> com delimitadores (<code>---</code>, <code>===</code>) — também protege contra prompt injection.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Técnicas</div>
+      <h2>Quatro padrões essenciais</h2>
+      <div class="cards">
+        <div class="card"><span class="tag">Zero-shot</span><h3>Só a estrutura</h3><p>Dá o formato de saída; o modelo infere a tarefa.</p></div>
+        <div class="card"><span class="tag">Few-shot</span><h3>Estrutura + exemplos</h3><p>Ensina o padrão da sua infra sem retreinar.</p></div>
+        <div class="card"><span class="tag">Role</span><h3>Papel/persona</h3><p>"Analista forense sênior com 15 anos…" alinha o tom.</p></div>
+        <div class="card"><span class="tag">Chain-of-Thought</span><h3>Raciocínio antes</h3><p>Pensar primeiro, concluir depois → menos erro.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa · exemplos/dia03/formato_json.py</div>
+      <h2>Saída estruturada em <span class="em">JSON</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>formato_json.py</span></div>
+<pre><code>agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(
+    <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-5.4-mini"</span>),
+    <span class="t-mod">description</span><span class="t-key">=</span><span class="t-str">"""Retorne SEMPRE JSON válido:
+    {"severidade","tipo","ip_origem","falso_positivo"}"""</span>,
+)
+resposta <span class="t-key">=</span> agente.<span class="t-fn">run</span>(<span class="t-str">f"Analise:\n{log}"</span>, <span class="t-mod">stream</span><span class="t-key">=</span><span class="t-key">False</span>)
+dados <span class="t-key">=</span> json.<span class="t-fn">loads</span>(resposta.content)   <span class="t-com"># parseia p/ dict</span>
+<span class="t-fn">print</span>(dados[<span class="t-str">"severidade"</span>])</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">JSON previsível = integração direta com SIEM, tickets e dashboards.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Arquivos como input</div>
+      <h2>Texto, PDF e <span class="em">imagem</span></h2>
+      <div class="cards">
+        <div class="card"><span class="tag">.txt</span><h3>Logs</h3><p><code>Path(...).read_text()</code> e passa no prompt. Ex.: <code>logs/auth.log</code>.</p></div>
+        <div class="card"><span class="tag">.pdf</span><h3>Relatórios</h3><p>Extrai com PyMuPDF (<code>fitz</code>) → texto no contexto. <code>uv add pymupdf</code>.</p></div>
+        <div class="card"><span class="tag">Vision</span><h3>Screenshots</h3><p><code>images=[Image(filepath="alerta.png")]</code> — dashboards, e-mails de phishing.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">Grandes? Corte por <code>MAX_CHARS</code> antes de enviar — controla custo e limite de contexto.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Exemplo completo · exemplos/dia03/triagem_alertas.py</div>
+      <h2>Triagem automatizada de uma fila</h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>triagem_alertas.py</span></div>
+<pre><code><span class="t-key">def</span> <span class="t-fn">triar_alerta</span>(alerta: <span class="t-fn">str</span>) -&gt; <span class="t-fn">dict</span>:
+    r <span class="t-key">=</span> agente_triagem.<span class="t-fn">run</span>(<span class="t-str">f"Alerta: {alerta}"</span>, <span class="t-mod">stream</span><span class="t-key">=</span><span class="t-key">False</span>)
+    <span class="t-key">return</span> json.<span class="t-fn">loads</span>(r.content)
+
+<span class="t-key">for</span> i, alerta <span class="t-key">in</span> <span class="t-fn">enumerate</span>(alertas, <span class="t-num">1</span>):
+    res <span class="t-key">=</span> <span class="t-fn">triar_alerta</span>(alerta)
+    <span class="t-fn">print</span>(<span class="t-str">f"{res['severidade']} | {res['tipo']} — {res['resumo']}"</span>)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Uma fila inteira classificada com severidade, tipo, confiança e ações — pronta para o próximo sistema.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>Prompts precisos, delimitados e densos — e por que isso barra prompt injection.</span></li>
+        <li><span class="n">✓</span><span>Zero-shot, few-shot, role e chain-of-thought.</span></li>
+        <li><span class="n">✓</span><span>Saída JSON parseável e arquivos (txt/pdf/imagem) como input.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Tools do Agno</b>: prontas, personalizadas e memória persistente.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

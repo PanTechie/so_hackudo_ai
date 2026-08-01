@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 01 — Setup + Primeira Integração · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="01 · SETUP">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 01 · Fundação</div>
+      <h1>Setup &amp;<br>primeira IA</h1>
+      <p class="sub">Ambiente do zero à primeira chamada com Agno.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>01 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Roteiro de hoje</div>
+      <h2>Do editor ao primeiro <span class="em">"Olá, IA"</span></h2>
+      <ul class="checks">
+        <li><span class="n">1</span><span>VSCode + extensões (Ruff, Ty, Error Lens, Even Better TOML).</span></li>
+        <li><span class="n">2</span><span><b>UV</b> — gerenciador de projeto Python moderno (substitui pip/venv/poetry).</span></li>
+        <li><span class="n">3</span><span>Segurança de credenciais: <code>.env</code>, <code>.gitignore</code>, <code>.env.example</code>.</span></li>
+        <li><span class="n">4</span><span>Primeira chamada com Agno + o que é IA generativa.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Ferramentas da Astral</div>
+      <h2>UV, Ruff e Ty — rápidos, escritos em <span class="em">Rust</span></h2>
+      <div class="cards">
+        <div class="card"><span class="tag">Projeto</span><h3>UV</h3><p><code>uv init</code>, <code>uv add</code>, <code>uv run</code>. Ambiente isolado e reprodutível — cada projeto com suas dependências.</p></div>
+        <div class="card"><span class="tag">Lint + Format</span><h3>Ruff</h3><p>Substitui flake8, isort e black. <code>uv run ruff check .</code></p></div>
+        <div class="card"><span class="tag">Type check</span><h3>Ty</h3><p>Verifica type hints antes de rodar. Essencial para código de produção.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Segurança primeiro</div>
+      <h2>Chave de API <span class="em">nunca</span> no código</h2>
+      <div class="split">
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>❌ errado</span></div>
+<pre><code>agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(
+  <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(
+    <span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-5.4-mini"</span>,
+    <span class="t-mod">api_key</span><span class="t-key">=</span><span class="t-str">"sk-proj-abc123…"</span>,
+  ),
+)  <span class="t-com"># vaza pra sempre no git</span></code></pre>
+        </div>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>✅ certo — .env</span></div>
+<pre><code><span class="t-com"># .env (no .gitignore!)</span>
+OPENAI_API_KEY<span class="t-key">=</span>sk-proj-sua-chave
+
+<span class="t-com"># no código</span>
+<span class="t-key">from</span> dotenv <span class="t-key">import</span> load_dotenv
+<span class="t-fn">load_dotenv</span>()  <span class="t-com"># lê o .env</span></code></pre>
+        </div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">Bots varrem repositórios públicos atrás de chaves em segundos — já houve faturas de milhares de dólares.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa · exemplos/dia01/main.py</div>
+      <h2>Sua primeira chamada com Agno</h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>main.py</span></div>
+<pre><code><span class="t-key">from</span> dotenv <span class="t-key">import</span> load_dotenv
+<span class="t-key">from</span> agno.agent <span class="t-key">import</span> Agent
+<span class="t-key">from</span> agno.models.openai <span class="t-key">import</span> OpenAIChat
+
+<span class="t-fn">load_dotenv</span>()  <span class="t-com"># carrega a OPENAI_API_KEY do .env</span>
+
+agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(
+    <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-5.4-mini"</span>),
+    <span class="t-mod">description</span><span class="t-key">=</span><span class="t-str">"Analista de segurança blue team."</span>,
+    <span class="t-mod">markdown</span><span class="t-key">=</span><span class="t-key">True</span>,
+)
+
+agente.<span class="t-fn">print_response</span>(<span class="t-str">"Liste os 5 IoCs mais comuns em phishing."</span>)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px"><code>uv run python exemplos/dia01/main.py</code> — sem <code>load_dotenv()</code> a chave não é lida. É o erro nº 1.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Conceito</div>
+      <h2>O que é <span class="em">IA generativa</span></h2>
+      <p class="lead">O modelo não "sabe" a resposta — ele <b class="ink">prediz a sequência de tokens mais provável</b> dado o contexto. Aprendeu padrões de linguagem de grandes volumes de dados.</p>
+      <div class="cards mt-4">
+        <div class="card"><span class="tag">Risco</span><h3>Alucina</h3><p>Gera informação falsa com confiança. Sempre valide em análise técnica.</p></div>
+        <div class="card"><span class="tag">Risco</span><h3>Prompt injection</h3><p>Pode ser manipulado por input malicioso — separe instrução de dado.</p></div>
+        <div class="card"><span class="tag">Defesa</span><h3>Escala o blue team</h3><p>Triagem de alertas, análise de logs, correlação de eventos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Modelos OpenAI</div>
+      <h2>Trocar de modelo é <span class="em">uma linha</span></h2>
+      <table class="cmp">
+        <thead><tr><th>Modelo</th><th>Perfil</th><th>Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td><b>gpt-5.4-mini</b></td><td>⚡ rápido / barato</td><td>Alto volume, triagem, protótipos</td></tr>
+          <tr><td><b>gpt-5.4</b></td><td>equilibrado</td><td>Análise complexa, produção</td></tr>
+          <tr><td><b>gpt-5.5</b></td><td>máximo raciocínio</td><td>Código e cadeias de ataque</td></tr>
+          <tr><td><b>gpt-5.4-pro</b></td><td>forense profundo</td><td>Decisão crítica, custo alto</td></tr>
+        </tbody>
+      </table>
+      <p class="lead muted" style="margin-top:16px">Toda a lógica do agente permanece igual — só o <code>id</code> muda.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>Ambiente com <b>UV</b>, Ruff e Ty; projeto isolado e reprodutível.</span></li>
+        <li><span class="n">✓</span><span>Credenciais no <code>.env</code> + <code>load_dotenv()</code> — nunca no código.</span></li>
+        <li><span class="n">✓</span><span>Primeiro agente Agno respondendo no terminal.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Chat, roles, temperatura, thinking e search</b>.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>
