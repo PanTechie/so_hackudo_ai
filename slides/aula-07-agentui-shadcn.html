@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 07 — AgentUI + shadcn/AI Elements · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="07 · AGENTUI">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 07 · Interfaces</div>
+      <h1>AgentUI +<br>shadcn</h1>
+      <p class="sub">A interface de produção — pronta ou sob medida.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>07 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Interface oficial</div>
+      <h2>AgentUI — <span class="em">Next.js</span> pronto para o AgentOS</h2>
+      <div class="split">
+        <div>
+          <p class="lead">Interface web open-source (Next.js + TypeScript + Tailwind) que conecta no AgentOS da aula anterior. A opção mais completa quando a UI pronta resolve.</p>
+          <div class="code mt-4" style="max-width:none">
+            <div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="t-key">$</span> npx create-agent-ui@latest
+<span class="t-key">$</span> cd agent-ui &amp;&amp; npm run dev
+<span class="t-com"># conecta em localhost:7777</span></code></pre>
+          </div>
+        </div>
+        <ul class="checks">
+          <li><span class="n">💬</span><span>Streaming em tempo real</span></li>
+          <li><span class="n">🔧</span><span>Tool calls visíveis</span></li>
+          <li><span class="n">🧠</span><span>Reasoning passo a passo</span></li>
+          <li><span class="n">📋</span><span>Histórico de sessões</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">A base</div>
+      <h2>shadcn/ui — o código é <span class="em">seu</span></h2>
+      <p class="lead">Não é uma dependência que você instala: é uma coleção de componentes React (botões, diálogos, tabelas) que você <b class="ink">copia para dentro do projeto</b> via CLI. Fica no seu repositório, você customiza à vontade. Roda sobre React + Tailwind.</p>
+      <div class="cards mt-4">
+        <div class="card"><span class="tag">Ownership</span><h3>Código no repo</h3><p>Versionado no Git, dono do código, zero lock-in.</p></div>
+        <div class="card"><span class="tag">Base do AgentUI</span><h3>Mesma fundação</h3><p>O AgentUI já é Next.js + Tailwind + shadcn — seu frontend não começa do zero.</p></div>
+        <div class="card"><span class="tag">CLI</span><h3>Instala 1 a 1</h3><p><code>npx shadcn@latest add button dialog table</code></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">AI Elements · Vercel</div>
+      <h2>Componentes prontos para <span class="em">chat de IA</span></h2>
+      <table class="cmp">
+        <thead><tr><th>Componente</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><b>Conversation</b></td><td>Container com auto-scroll para a última mensagem</td></tr>
+          <tr><td><b>Message</b></td><td>Bolha usuário/assistente com avatar</td></tr>
+          <tr><td><b>PromptInput</b></td><td>Textarea + anexos + botão de envio</td></tr>
+          <tr><td><b>Reasoning</b></td><td>Raciocínio passo a passo (colapsável)</td></tr>
+          <tr><td><b>Tool</b></td><td>Chamada de ferramenta: nome, argumentos, resultado</td></tr>
+          <tr><td><b>Sources</b></td><td>Fontes/citações que o agente usou</td></tr>
+        </tbody>
+      </table>
+      <p class="lead muted" style="margin-top:14px">Registry sobre o shadcn/ui: <code>npx ai-elements@latest add tool reasoning</code></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Por que importa para blue team</div>
+      <h2><span class="em">Tool</span> + <span class="em">Reasoning</span> = auditabilidade</h2>
+      <div class="quote">
+        <p>A diferença entre confiar cegamente na resposta e conseguir revisar o caminho que levou até ela.</p>
+        <cite>— qual tool o agente chamou, com que argumentos, o que recebeu e por que agiu</cite>
+      </div>
+      <p class="lead muted" style="margin-top:22px">Para um analista de segurança, tornar <b class="ink">visível e auditável</b> cada passo do agente não é enfeite — é requisito.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Como conecta ao Agno</div>
+      <h2>Duas rotas para o <span class="em">streaming</span></h2>
+      <div class="diagram">
+        <div class="node"><div class="t">Frontend</div><strong>useChat</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">Opção A</div><strong>AgentOS</strong></div>
+        <span class="arrow" style="opacity:.3">|</span>
+        <div class="node"><div class="t">Opção B</div><strong>API route Next.js</strong></div>
+      </div>
+      <ul class="checks mt-7">
+        <li><span class="n">A</span><span>Aponte o <code>useChat</code> direto para o <b>AgentOS</b> — consome o stream e as tool calls.</span></li>
+        <li><span class="n">B</span><span>Ou crie uma <code>app/api/chat/route.ts</code> que repassa ao agente e devolve no formato do AI SDK.</span></li>
+      </ul>
+      <p class="lead muted" style="margin-top:14px">Regra prática: comece pelo AgentUI para validar rápido; migre para frontend próprio quando precisar de identidade visual ou dashboard.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="build stagger">
+      <div class="kicker" style="color:var(--terra-soft)"><span class="hammer">🔨</span> Construindo o PanHacker</div>
+      <h2>A cara do projeto</h2>
+      <p class="lead" style="max-width:64ch">O PanHacker tem um protótipo de referência (tema escuro, terracota <code>#d05840</code>, JetBrains Mono). Hoje você entende a stack que vai portá-lo para produção: <b class="ink">shadcn + AI Elements</b> sobre o AgentOS.</p>
+      <div class="todo">
+        <div><span class="box done"></span><span>Agentes servidos via AgentOS <span class="muted">(aula 6)</span></span></div>
+        <div><span class="box done"></span><span><b class="ink">Hoje:</b> stack do frontend (AgentUI / shadcn / AI Elements) e como conecta</span></div>
+        <div><span class="box"></span><span>Próximo: alternativa Python pura com Gradio</span></div>
+        <div><span class="box"></span><span>No projeto final: portar o protótipo com streaming real</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span><b>AgentUI</b> conecta no AgentOS e entrega streaming, tool calls e sessões.</span></li>
+        <li><span class="n">✓</span><span><b>shadcn/ui</b> (código seu) + <b>AI Elements</b> (componentes de IA) para frontend próprio.</span></li>
+        <li><span class="n">✓</span><span><code>Tool</code> e <code>Reasoning</code> tornam o agente auditável.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Gradio</b>: interface funcional em Python, sem Node.js.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>
