@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 16 — SDD + Harness Engineering · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="16 · SDD & HARNESS">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 16 · Metodologia</div>
+      <h1>SDD +<br>Harness</h1>
+      <p class="sub">Spec-driven, feedback sensors e revisão automatizada.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>16 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Vibe coding vs SDD</div>
+      <h2>A spec — não o código — é o <span class="em">artefato central</span></h2>
+      <p class="lead">"Vibe coding" (descrever vago e aceitar o que sai) funciona para protótipo. Em produção — ainda mais em segurança — gera lógica furada, decisões sem rastro e dívida silenciosa.</p>
+      <table class="cmp mt-4">
+        <thead><tr><th>Nível</th><th>Descrição</th><th>Quando</th></tr></thead>
+        <tbody>
+          <tr><td><b>Spec-first</b></td><td>Spec antes; pode ser abandonada depois</td><td>Maioria dos projetos</td></tr>
+          <tr><td><b>Spec-anchored</b></td><td>Spec mantida e atualizada sempre</td><td>Médio/longo prazo</td></tr>
+          <tr><td><b>Spec-as-source</b></td><td>Só a spec é editada; código 100% gerado</td><td>Casos específicos</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Contexto do projeto</div>
+      <h2><span class="em">CLAUDE.md</span> + memória persistente</h2>
+      <div class="split">
+        <div class="card"><span class="tag">CLAUDE.md</span><h3>Contexto estável</h3><p>Arquitetura, convenções e restrições. Um arquivo na raiz, lido a cada sessão. Você edita à mão.</p></div>
+        <div class="card"><span class="tag">MEMORY.md</span><h3>O que se aprende</h3><p>Um arquivo por fato + índice. O agente registra lições sessão após sessão — auditável e versionável.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">Para blue team: <code>project</code> (restrições), <code>feedback</code> (correções com o porquê), <code>reference</code> (runbooks), <code>user</code> (quem é você).</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Harness Engineering</div>
+      <h2>O <span class="em">arnês</span> que mantém o agente na pista</h2>
+      <div class="cards">
+        <div class="card"><span class="tag">1 · Entrada</span><h3>Feedforward</h3><p>CLAUDE.md, MEMORY.md, skills, specs, restrições — o que você dá antes de o agente agir.</p></div>
+        <div class="card"><span class="tag">2 · Saída</span><h3>Feedback sensors</h3><p>Testes, lint/type-check (Ruff/Ty), code review, logs estruturados.</p></div>
+        <div class="card"><span class="tag">3 · Ciclo</span><h3>Iteração</h3><p>Cada erro vira restrição/teste; cada bom padrão vira skill.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">O papel do dev muda: de executor de sintaxe para <b class="ink">designer do sistema de controle</b>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Feedback sensors no Claude Code</div>
+      <h2><span class="em">/code-review</span> e <span class="em">/security-review</span></h2>
+      <div class="split">
+        <div class="card"><span class="tag">/code-review</span><h3>Qualidade do diff</h3><p>Revisa as mudanças do branch: correção, complexidade, riscos. <code>/code-review ultra</code> dispara uma revisão multi-agente na nuvem.</p></div>
+        <div class="card"><span class="tag">/security-review</span><h3>Segurança do diff</h3><p>Revisão de segurança das mudanças pendentes do branch — sob medida para o público de blue team.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">São os sensores de saída na prática: rode antes de mesclar, transformando "achismo" em evidência.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O workflow completo</div>
+      <h2>Tudo junto</h2>
+      <div class="diagram">
+        <div class="node"><div class="t">1</div><strong>CLAUDE.md</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">2</div><strong>Superpowers</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">3</div><strong>Spec (SDD)</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">4</div><strong>TDD + review</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">5</div><strong>MEMORY.md</strong></div>
+      </div>
+      <p class="lead muted" style="margin-top:22px">Cada lição aprendida vira skill, restrição ou teste. <b class="ink">= Harness Engineering em ação.</b></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>SDD: a spec é o artefato central; <code>CLAUDE.md</code> (estável) + memória (aprendida).</span></li>
+        <li><span class="n">✓</span><span>Harness: feedforward → feedback → iteração.</span></li>
+        <li><span class="n">✓</span><span><code>/code-review</code> e <code>/security-review</code> como sensores antes de mesclar.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próximo — <b class="em">Projeto Final: PanHacker AI</b>. Tudo junto.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

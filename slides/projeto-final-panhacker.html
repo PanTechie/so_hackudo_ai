@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto Final — PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="FINAL · PANHACKER">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Projeto Final</div>
+      <h1>PanHacker<br>AI</h1>
+      <p class="sub">Tudo junto: multi-agente, MCP, Postgres e frontend de produção.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>capstone</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O que é</div>
+      <h2>Uma suíte de recon <span class="em">multi-agente</span></h2>
+      <p class="lead">Um chat onde cada conversa é atendida por um agente especialista (IP Intel, DNS, Recon, Vuln Scan, WAF, Web Attack, App Analysis, SAST/SCA, DAST), com OSINT real, ferramentas de pentest via MCP e memória de longo prazo entre scans.</p>
+      <p class="lead muted" style="margin-top:16px">Você porta o <b class="ink">protótipo de referência</b> (React/Tailwind, tema terracota) para uma arquitetura de produção — trocando as respostas roteirizadas por streaming real.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">⚠️ Escopo e regras</div>
+      <h2>Recon passivo, sempre <span class="em">autorizado</span></h2>
+      <div class="build" style="border-color:var(--gold); background:linear-gradient(160deg,rgba(217,160,91,.10),rgba(217,160,91,.02))">
+        <p class="lead" style="max-width:70ch">Só em alvos com <b class="ink">autorização explícita</b>: seu laboratório, bug bounty autorizado, ambientes de CTF. As APIs de OSINT (Shodan, Censys, IPinfo, AbuseIPDB, Netlas, DNSDumpster) são <b class="ink">consulta passiva</b> — você nunca toca o alvo.</p>
+        <p class="lead muted" style="margin-top:14px">HexStrike e browser-use tocam o alvo diretamente — mesma disciplina de qualquer ferramenta de pentest. PoCs dos agentes de exploração são <b class="ink">ilustrativas</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Arquitetura</div>
+      <h2>Como as peças se conectam</h2>
+      <div class="diagram">
+        <div class="node"><div class="t">UI</div><strong>Next.js<br>shadcn + AI Elements</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">Backend</div><strong>FastAPI<br>Team + Workflow</strong></div>
+      </div>
+      <div class="diagram" style="margin-top:14px">
+        <div class="node"><div class="t">MCP</div><strong>recon-mcp<br><span class="muted">6 APIs OSINT</span></strong></div>
+        <div class="node"><div class="t">MCP</div><strong>hexstrike-mcp<br><span class="muted">150+ ferramentas</span></strong></div>
+        <div class="node"><div class="t">Dados</div><strong>Postgres + pgvector<br><span class="muted">sessões · Knowledge</span></strong></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">Docker Compose orquestra: <code>postgres</code>, <code>recon-mcp</code>, <code>hexstrike-mcp</code>, <code>backend</code>, <code>frontend</code>. <code>browser-use</code> roda dentro do backend.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Os 9 especialistas</div>
+      <h2>Modelo escolhido pelo <span class="em">perfil da tarefa</span></h2>
+      <table class="cmp">
+        <thead><tr><th>Agente</th><th>Categoria</th><th>Modelo (OpenRouter)</th></tr></thead>
+        <tbody>
+          <tr><td>IP · DNS · Recon</td><td>Reconhecimento</td><td><b>grok-4</b> — lookup rápido</td></tr>
+          <tr><td>WAF Detect</td><td>Avaliação</td><td><b>grok-4</b> — fingerprint</td></tr>
+          <tr><td>Vuln Scan</td><td>Avaliação</td><td><b>claude-sonnet-4-5</b> — severidade</td></tr>
+          <tr><td>Web Attack · App Analysis</td><td>Exploração</td><td><b>claude-sonnet-4-5</b> — PoC/raciocínio</td></tr>
+          <tr><td>SAST/SCA · DAST</td><td>Código</td><td><b>claude-sonnet-4-5</b> — leitura + risco</td></tr>
+        </tbody>
+      </table>
+      <p class="lead muted" style="margin-top:14px">Grok para lookup de alto volume; Claude para julgamento de segurança; OpenAI para o roteamento do Team.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Orquestração</div>
+      <h2>Team (roteia) + Workflow (encadeia)</h2>
+      <div class="split">
+        <div class="card"><span class="tag">Team · mode=route</span><h3>Espelha o seletor da UI</h3><p>O líder direciona cada mensagem ao especialista certo; se o usuário escolhe um agente, respeita.</p></div>
+        <div class="card"><span class="tag">Workflow</span><h3>Avaliação ponta a ponta</h3><p>recon → vuln scan → WAF detect, com <code>Step</code>/<code>StepOutput</code>. Disparado por botão ou quando um agente sugere encadear.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">Sessões e pipeline persistem em <code>PostgresDb</code> — sobrevivem a restart do backend.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Memória entre scans</div>
+      <h2>Postgres + <span class="em">Knowledge (pgvector)</span></h2>
+      <p class="lead">Ao final de cada scan, um resumo entra na base vetorial. Qualquer agente com <code>knowledge=…, search_knowledge=True</code> responde <i>"o que já sabemos sobre acme.dev?"</i> cruzando conversas antigas.</p>
+      <div class="code mt-4" style="max-width:760px">
+        <div class="bar"><i></i><i></i><i></i><span>knowledge/store.py</span></div>
+<pre><code>scan_knowledge <span class="t-key">=</span> <span class="t-fn">Knowledge</span>(<span class="t-mod">vector_db</span><span class="t-key">=</span><span class="t-fn">PgVector</span>(
+    <span class="t-mod">table_name</span><span class="t-key">=</span><span class="t-str">"scan_findings"</span>, <span class="t-mod">db_url</span><span class="t-key">=</span>DB_URL,
+    <span class="t-mod">embedder</span><span class="t-key">=</span><span class="t-fn">OpenAIEmbedder</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"text-embedding-3-small"</span>)))
+scan_knowledge.<span class="t-fn">insert</span>(<span class="t-mod">name</span><span class="t-key">=</span>alvo, <span class="t-mod">text_content</span><span class="t-key">=</span>resumo)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:14px">É o pilar de <b class="ink">iteração</b> do Harness virando memória concreta e auditável.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Harness aplicado ao próprio projeto</div>
+      <h2>Construir com <span class="em">qualidade auditável</span></h2>
+      <ul class="checks">
+        <li><span class="n">→</span><span><b>CLAUDE.md</b> na raiz: arquitetura, convenções e restrições (ex.: nenhuma tool de ataque roda sem confirmar autorização).</span></li>
+        <li><span class="n">→</span><span><b>Superpowers</b>: brainstorming por peça, TDD nas tools do recon-mcp, review antes de mesclar.</span></li>
+        <li><span class="n">→</span><span><b>/security-review</b> nas mudanças; cada decisão vira memória em <code>MEMORY.md</code>.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="build stagger">
+      <div class="kicker" style="color:var(--terra-soft)"><span class="hammer">🔨</span> Construindo o PanHacker · concluído</div>
+      <h2>Todas as peças no lugar</h2>
+      <div class="todo">
+        <div><span class="box done"></span><span>Agentes, tools, Team e Workflow <span class="muted">(aulas 1–5)</span></span></div>
+        <div><span class="box done"></span><span>AgentOS + frontend (AgentUI / shadcn / Gradio) <span class="muted">(6–8)</span></span></div>
+        <div><span class="box done"></span><span>Modelos: OpenRouter + OmniRoute <span class="muted">(9–10)</span></span></div>
+        <div><span class="box done"></span><span>MCP (recon + HexStrike), Context7, FastAPI <span class="muted">(11–13)</span></span></div>
+        <div><span class="box done"></span><span>Metodologia: skills, Graphify, SDD, Harness, reviews <span class="muted">(14–16)</span></span></div>
+        <div><span class="box done"></span><span><b class="ink">Projeto final: integração + Postgres + frontend de produção</b></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Fim do curso</div>
+      <h2>Um produto de ponta a <span class="em">ponta</span></h2>
+      <p class="lead">Agentes especializados, ferramentas reais via MCP, persistência, frontend de produção e o harness de engenharia que mantém tudo auditável e sustentável.</p>
+      <p class="lead muted" style="margin-top:16px">A partir daqui, o PanHacker AI é seu para evoluir: novos agentes, novas integrações, novo pipeline — exatamente o tipo de sistema que um time de blue team de verdade constrói e mantém.</p>
+      <div class="brand" style="margin-top:34px"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· obrigado 🛡️</span></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>
