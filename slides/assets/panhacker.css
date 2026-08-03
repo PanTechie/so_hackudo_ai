@@ -4,7 +4,8 @@
    componentes de marca, sintaxe de código, animações e acessibilidade.
    Fontes: Manrope (UI/títulos) + JetBrains Mono (código/labels)
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+/* Fontes self-hosted (offline) — ver assets/fonts/ e assets/fonts.css */
+@import url('fonts.css');
 
 :root{
   --bg:#161615; --bg-2:#1c1c1a; --panel:#26251f; --panel-2:#2c2b27;
@@ -60,6 +61,12 @@ h2 .em{color:var(--terra)}
 p.lead{font-size:clamp(1rem,1.7vw,1.35rem); color:var(--ink-dim); max-width:62ch; line-height:1.55; text-wrap:pretty}
 .muted{color:var(--muted)} .ink{color:var(--ink)} .em{color:var(--terra)}
 code{font-family:var(--mono); color:var(--terra-tint)}
+
+/* Utilitários mínimos (substituem o punhado de classes Tailwind usadas) */
+.font-sans{font-family:var(--sans)}
+.mt-4{margin-top:1rem}
+.mt-7{margin-top:1.75rem}
+.mb-7{margin-bottom:1.75rem}
 
 /* ---- Capa ---- */
 .cover .brand{display:flex; align-items:center; gap:14px; margin-bottom:auto}

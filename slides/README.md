@@ -18,8 +18,8 @@ tela · swipe no toque. Deep-link por slide via `#N` (ex.: `aula-06-agentos.html
 slides/
 ├── index.html                     ← landing com todas as aulas
 ├── assets/
-│   ├── theme.js                   ← config do Tailwind (cores/fontes PanHacker)
-│   ├── panhacker.css              ← componentes, animações e acessibilidade
+│   ├── panhacker.css              ← tema, componentes, animações e acessibilidade
+│   ├── fonts.css + fonts/         ← Manrope + JetBrains Mono self-hosted (offline)
 │   └── deck.js                    ← motor de navegação (teclado/toque/aria)
 ├── aula-01-setup.html             ┐
 ├── aula-02-chat-roles.html        │ Fundação (01–05)
@@ -42,14 +42,16 @@ slides/
 
 ## Stack
 
-- **Tailwind CSS** via Play CDN + tema em `assets/theme.js` (Preflight desligado).
-- **`panhacker.css`** — camada de marca + acessibilidade (foco visível,
-  `prefers-reduced-motion`, alvos de toque 44px, `text-wrap:balance`, `@media print`).
+- **`panhacker.css`** — tema (cores + fontes), componentes de marca e acessibilidade
+  (foco visível, `prefers-reduced-motion`, alvos de toque 44px, `text-wrap:balance`,
+  `@media print`).
+- **Fontes self-hosted** — Manrope + JetBrains Mono em `assets/fonts/` (woff2, subset
+  latin) via `assets/fonts.css`.
 - **`deck.js`** — navegação acessível (controles são `<button>` com `aria-label`,
   `aria-live` anuncia a troca, deep-link `#N`).
 
-> Requer internet ao abrir (Tailwind CDN + Google Fonts). Para editar o visual de
-> **todas** as aulas de uma vez, mexa só em `assets/`.
+> 100% **offline** — sem CDN nem Google Fonts. Para editar o visual de **todas** as
+> aulas de uma vez, mexa só em `assets/`.
 
 ## Recursos por aula
 

@@ -260,7 +260,7 @@ Para integrar a saída do modelo em sistemas automatizados (SIEM, tickets, dashb
 ### Saída em JSON com Agno
 
 ```python
-# exemplos/dia03/formato_json.py
+# exemplos/aula03/formato_json.py
 import json
 from dotenv import load_dotenv
 from agno.agent import Agent
@@ -301,7 +301,7 @@ except json.JSONDecodeError:
 ### Respeitando um template de relatório
 
 ```python
-# exemplos/dia03/template_relatorio.py
+# exemplos/aula03/template_relatorio.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -357,7 +357,7 @@ agente.print_response(
 Leia o arquivo e inclua no prompt como contexto:
 
 ```python
-# exemplos/dia03/arquivo_txt.py
+# exemplos/aula03/arquivo_txt.py
 from pathlib import Path
 from dotenv import load_dotenv
 from agno.agent import Agent
@@ -403,7 +403,7 @@ uv add pymupdf
 ```
 
 ```python
-# exemplos/dia03/arquivo_pdf.py
+# exemplos/aula03/arquivo_pdf.py
 import fitz  # pymupdf
 from dotenv import load_dotenv
 from agno.agent import Agent
@@ -441,7 +441,7 @@ analisar_relatorio_pdf("pentest_report.pdf")
 O Agno suporta imagens nativamente via o parâmetro `images`:
 
 ```python
-# exemplos/dia03/arquivo_imagem.py
+# exemplos/aula03/arquivo_imagem.py
 from dotenv import load_dotenv
 from agno.agent import Agent
 from agno.models.openai import OpenAIChat
@@ -473,7 +473,7 @@ agente.print_response(
 ## 6. Exemplo Completo: Triagem Automatizada de Alertas
 
 ```python
-# exemplos/dia03/triagem_alertas.py
+# exemplos/aula03/triagem_alertas.py
 import json
 from dotenv import load_dotenv
 from agno.agent import Agent
