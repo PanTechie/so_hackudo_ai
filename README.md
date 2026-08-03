@@ -46,11 +46,11 @@ cp .env.example .env
 # Edite o .env com suas API keys
 
 # 5. Rodar o primeiro exemplo
-uv run python exemplos/dia01/main.py
+uv run python exemplos/aula01/main.py
 ```
 
 > 💡 Os exemplos de código de cada aula ficam em [`exemplos/`](./exemplos/), organizados
-> por dia (`exemplos/dia01/`, `exemplos/dia02/`, …). Veja o índice em
+> por dia (`exemplos/aula01/`, `exemplos/aula02/`, …). Veja o índice em
 > [`exemplos/README.md`](./exemplos/README.md). **Rode sempre a partir da raiz do projeto.**
 
 ## 🔐 Segurança
