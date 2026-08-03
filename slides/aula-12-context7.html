@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 12 — Context7 · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="12 · CONTEXT7">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 12 · Documentação viva</div>
+      <h1>Context7</h1>
+      <p class="sub">Docs sempre atuais no contexto do agente de código.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>12 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O problema</div>
+      <h2>O modelo tem <span class="em">knowledge cutoff</span></h2>
+      <p class="lead">Peça para usar uma biblioteca e ele pode gerar API desatualizada — foi o que vimos ao migrar o Agno v1 → v2. O Agno mudou o <code>Agent</code>? O FastMCP ganhou um parâmetro novo? O modelo, sozinho, não sabe.</p>
+      <div class="quote mt-4">
+        <p>Código que "parece certo" mas usa a assinatura de uma versão que não existe mais.</p>
+        <cite>— o custo silencioso do treinamento defasado</cite>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">A solução</div>
+      <h2>Um servidor MCP que injeta <span class="em">docs recentes</span></h2>
+      <div class="diagram">
+        <div class="node"><div class="t">Você pergunta</div><strong>"como fazer X?"</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">Context7</div><strong>busca docs atuais no GitHub</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">Claude Code</div><strong>responde com a API correta</strong></div>
+      </div>
+      <p class="lead muted" style="margin-top:22px">Context7 identifica as bibliotecas mencionadas, puxa a documentação mais recente dos repositórios oficiais e usa como contexto <b class="ink">antes</b> de responder.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Instalar e usar</div>
+      <h2>Duas linhas, depois só <span class="em">"use context7"</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="t-key">$</span> claude mcp add context7 -- npx -y @upstash/context7-mcp
+<span class="t-com"># ou, sem instalar global:</span>
+<span class="t-key">$</span> claude mcp add context7 -- uvx context7-mcp</code></pre>
+      </div>
+      <div class="code mt-4">
+        <div class="bar"><i></i><i></i><i></i><span>no prompt</span></div>
+<pre><code>"Qual a API correta do Agent no Agno para storage
+ com SQLite? <span class="t-str">use context7</span>"</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Sem repetir "use context7"</div>
+      <h2>Fixe no <span class="em">CLAUDE.md</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>CLAUDE.md</span></div>
+<pre><code><span class="t-com"># Instruções para o Claude Code</span>
+
+Sempre use o Context7 para buscar documentação atualizada
+antes de usar qualquer biblioteca externa.
+
+Bibliotecas principais: agno, fastmcp, fastapi, gradio</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Suporta milhares de bibliotecas com repositório público — <code>agno</code>, <code>fastmcp</code>, <code>fastapi</code>, <code>pydantic</code>, <code>httpx</code>…</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>O cutoff de treino gera código com API defasada — o problema que vivemos no curso.</span></li>
+        <li><span class="n">✓</span><span><b>Context7</b> é um servidor MCP que injeta docs recentes antes da resposta.</span></li>
+        <li><span class="n">✓</span><span><code>claude mcp add context7</code> + <code>use context7</code> — ou fixo no <code>CLAUDE.md</code>.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">FastAPI</b>: servindo agentes como API REST de produção.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

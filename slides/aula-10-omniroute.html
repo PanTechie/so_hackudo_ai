@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 10 — OmniRoute · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="10 · OMNIROUTE">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 10 · Modelos</div>
+      <h1>OmniRoute</h1>
+      <p class="sub">O gateway de IA que roda na sua máquina.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>10 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O que é</div>
+      <h2>Um <span class="em">proxy local</span> para 290+ provedores</h2>
+      <p class="lead">OmniRoute é um roteador de IA <b class="ink">self-hosted e open source (MIT)</b>, compatível com a API da OpenAI (<code>/v1</code>). Roda inteiro no seu hardware e nunca envia credenciais para fora.</p>
+      <div class="cards mt-4">
+        <div class="card"><span class="tag">Tiers</span><h3>Fallback em cascata</h3><p>Assinatura → API-key → budget → grátis. Esgotou um nível, cai para o próximo.</p></div>
+        <div class="card"><span class="tag">Compressão</span><h3>−15% a −95% tokens</h3><p>12 engines de compressão reduzem o consumo automaticamente.</p></div>
+        <div class="card"><span class="tag">Extras</span><h3>MCP + auditoria</h3><p>Servidor MCP embutido e log de auditoria local em SQLite.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Por que blue team ama</div>
+      <h2><span class="em">Local-first</span> — feito para ambientes sensíveis</h2>
+      <div class="cards">
+        <div class="card"><span class="tag">Credenciais</span><h3>AES-256 em repouso</h3><p>Chaves cifradas localmente; zero telemetria por padrão.</p></div>
+        <div class="card"><span class="tag">Sem cloud hop</span><h3>Air-gapped</h3><p>Nada sai da máquina — ideal para compliance e redes isoladas.</p></div>
+        <div class="card"><span class="tag">Guardas</span><h3>Prompt-injection</h3><p>Guards de injeção, mascaramento de credencial, IP filtering e rate limit.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">É o "OpenRouter que você hospeda" — filosoficamente próximo do LiteLLM, com compressão e tiers grátis pré-configurados.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">OmniRoute vs OpenRouter</div>
+      <h2>Quando escolher cada um</h2>
+      <table class="cmp">
+        <thead><tr><th></th><th>OpenRouter (aula 9)</th><th>OmniRoute</th></tr></thead>
+        <tbody>
+          <tr><td>Hospedagem</td><td>Serviço central (reseller)</td><td><b>Self-hosted, na sua máquina</b></td></tr>
+          <tr><td>Credenciais</td><td>Passam pelo serviço</td><td><b>Nunca saem (AES-256 local)</b></td></tr>
+          <tr><td>Licença</td><td>Proprietário</td><td><b>Open source (MIT)</b></td></tr>
+          <tr><td>Extra</td><td>300+ modelos, dashboard</td><td>Compressão, guards, MCP, air-gapped</td></tr>
+          <tr><td>Melhor para</td><td>Rapidez, sem infra</td><td>Compliance, dados sensíveis</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Rodando + conectando no Agno</div>
+      <h2>OpenAI-compatible = <span class="em">plug and play</span></h2>
+      <div class="split">
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="t-key">$</span> npm install -g omniroute
+<span class="t-key">$</span> omniroute
+<span class="t-com"># dashboard: localhost:20128</span>
+<span class="t-com"># API:       localhost:20128/v1</span></code></pre>
+        </div>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>agente_omniroute.py</span></div>
+<pre><code><span class="t-key">from</span> agno.models.openai.like <span class="t-key">import</span> OpenAILike
+
+model <span class="t-key">=</span> <span class="t-fn">OpenAILike</span>(
+  <span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"auto"</span>,   <span class="t-com"># OmniRoute escolhe o provedor</span>
+  <span class="t-mod">base_url</span><span class="t-key">=</span><span class="t-str">"http://localhost:20128/v1"</span>,
+  <span class="t-mod">api_key</span><span class="t-key">=</span><span class="t-str">"local"</span>,
+)
+agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(<span class="t-mod">model</span><span class="t-key">=</span>model, <span class="t-mod">markdown</span><span class="t-key">=</span><span class="t-key">True</span>)</code></pre>
+        </div>
+      </div>
+      <p class="lead muted" style="margin-top:14px">Como é OpenAI-compatible, o Agno conecta via <code>OpenAILike</code> apontando o <code>base_url</code> para o endpoint local.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span><b>OmniRoute</b>: gateway self-hosted, OpenAI-compatible, com fallback em tiers e compressão.</span></li>
+        <li><span class="n">✓</span><span>Local-first — credenciais cifradas, zero telemetria, air-gapped: sob medida para blue team.</span></li>
+        <li><span class="n">✓</span><span>Conecta no Agno via <code>OpenAILike(base_url=…)</code>.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">MCP + FastMCP</b>: o padrão para conectar agentes a qualquer ferramenta.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

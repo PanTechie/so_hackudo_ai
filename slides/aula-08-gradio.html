@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 08 — Gradio · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="08 · GRADIO">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 08 · Interfaces</div>
+      <h1>Gradio</h1>
+      <p class="sub">Interface web funcional em Python — zero Node.js.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>08 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Por que Gradio para segurança</div>
+      <h2>UI funcional em <span class="em">menos de 30 linhas</span></h2>
+      <div class="cards">
+        <div class="card"><span class="tag">Zero JS</span><h3>Só Python</h3><p>Nenhuma dependência de Node.js ou JavaScript.</p></div>
+        <div class="card"><span class="tag">Hugging Face</span><h3>Maduro</h3><p>Amplamente usado para demos de IA.</p></div>
+        <div class="card"><span class="tag">Compartilhável</span><h3>Link temporário</h3><p><code>share=True</code> gera um link público na hora.</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px"><code>uv add gradio</code> — ideal para demonstrações internas e protótipos rápidos.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa · exemplos/dia06/gradio_chat.py</div>
+      <h2>Chat simples</h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>gradio_chat.py</span></div>
+<pre><code><span class="t-key">import</span> gradio <span class="t-key">as</span> gr
+
+<span class="t-key">def</span> <span class="t-fn">responder</span>(mensagem, historico):
+    <span class="t-key">return</span> agente.<span class="t-fn">run</span>(mensagem, <span class="t-mod">stream</span><span class="t-key">=</span><span class="t-key">False</span>).content
+
+interface <span class="t-key">=</span> gr.<span class="t-fn">ChatInterface</span>(
+    <span class="t-mod">fn</span><span class="t-key">=</span>responder,
+    <span class="t-mod">title</span><span class="t-key">=</span><span class="t-str">"🛡️ Blue Team AI Assistant"</span>,
+    <span class="t-mod">theme</span><span class="t-key">=</span>gr.themes.<span class="t-fn">Soft</span>(),
+)
+interface.<span class="t-fn">launch</span>(<span class="t-mod">server_port</span><span class="t-key">=</span><span class="t-num">7860</span>)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Abra <code>localhost:7860</code> — interface pronta, sem instalar nada além de Python.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Streaming · exemplos/dia06/gradio_streaming.py</div>
+      <h2>Resposta em tempo real com <span class="em">yield</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>gradio_streaming.py</span></div>
+<pre><code><span class="t-key">def</span> <span class="t-fn">responder_stream</span>(mensagem, historico):
+    parcial <span class="t-key">=</span> <span class="t-str">""</span>
+    <span class="t-key">for</span> chunk <span class="t-key">in</span> agente.<span class="t-fn">run</span>(mensagem, <span class="t-mod">stream</span><span class="t-key">=</span><span class="t-key">True</span>):
+        <span class="t-key">if</span> chunk.content:
+            parcial <span class="t-key">+=</span> chunk.content
+            <span class="t-key">yield</span> parcial   <span class="t-com"># Gradio atualiza a UI a cada yield</span></code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Também dá para montar <b class="ink">abas por agente</b> com <code>gr.Blocks</code> + <code>gr.Tab</code> (ver <code>gradio_multi_agente.py</code>).</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Escolhendo a interface</div>
+      <h2>Qual usar, e <span class="em">quando</span></h2>
+      <table class="cmp">
+        <thead><tr><th>Opção</th><th>Setup</th><th>Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td><b>Terminal</b></td><td>Zero</td><td>Dev / debug</td></tr>
+          <tr><td><b>AgentUI</b></td><td>Node.js + npm</td><td>Deploy interno com o time</td></tr>
+          <tr><td><b>shadcn + AI Elements</b></td><td>Next.js</td><td>Produto / identidade visual própria</td></tr>
+          <tr><td><b>Gradio</b></td><td><code>uv add gradio</code></td><td>Demo / protótipo rápido</td></tr>
+        </tbody>
+      </table>
+      <p class="lead muted" style="margin-top:16px">Só o Gradio dá link público temporário (<code>share=True</code>); só o shadcn dá customização visual total.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span><b>Gradio</b> dá uma UI de chat em poucas linhas, sem Node.js.</span></li>
+        <li><span class="n">✓</span><span>Streaming com <code>yield</code> e multi-agente com abas.</span></li>
+        <li><span class="n">✓</span><span>Terminal · AgentUI · shadcn · Gradio — cada um no seu momento.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">OpenRouter</b>: um endpoint, todos os modelos.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

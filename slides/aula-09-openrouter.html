@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 09 — OpenRouter · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="09 · OPENROUTER">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 09 · Modelos</div>
+      <h1>OpenRouter</h1>
+      <p class="sub">Um endpoint, uma chave, 300+ modelos.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>09 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O problema</div>
+      <h2>Cada provedor, um <span class="em">pesadelo operacional</span></h2>
+      <p class="lead">Anthropic, Google, Mistral… cada um com sua chave, SDK, formato e billing. E cada import direto ainda exige instalar o pacote (<code>uv add anthropic</code>, <code>google-genai</code>…). Para avaliar e comparar modelos, isso não escala.</p>
+      <div class="diagram mt-4">
+        <div class="node"><div class="t">Seu código</div><strong>1 API</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">Proxy</div><strong>OpenRouter</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">roteia</div><strong>OpenAI · Claude · Gemini · Llama…</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa · agno.models.openrouter</div>
+      <h2>Trocar de modelo = trocar uma <span class="em">string</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>openrouter_basico.py</span></div>
+<pre><code><span class="t-key">from</span> agno.models.openrouter <span class="t-key">import</span> OpenRouter
+
+agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(<span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenRouter</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"openai/gpt-5.4-mini"</span>))
+
+<span class="t-com"># formato sempre provedor/modelo:</span>
+<span class="t-str">"anthropic/claude-sonnet-4-5"</span>
+<span class="t-str">"google/gemini-2.5-pro"</span>
+<span class="t-str">"meta-llama/llama-3.3-70b-instruct"</span>
+<span class="t-str">"deepseek/deepseek-chat"</span></code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Uma <code>OPENROUTER_API_KEY</code> substitui 10 chaves. Via OpenRouter você <b class="ink">não</b> instala o SDK de cada provedor.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Estratégias</div>
+      <h2>Fallback e roteamento por <span class="em">tarefa</span></h2>
+      <div class="split">
+        <ul class="checks">
+          <li><span class="n">↺</span><span><b>Fallback:</b> se um modelo cai, tenta o próximo da lista.</span></li>
+          <li><span class="n">⇄</span><span><b>Roteamento:</b> modelo barato para triagem, capaz para forense.</span></li>
+          <li><span class="n">$</span><span><b>Custo:</b> dashboard único; <code>max_tokens</code> limita gasto por chamada.</span></li>
+        </ul>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>roteamento.py</span></div>
+<pre><code>modelos <span class="t-key">=</span> {
+  <span class="t-str">"triagem"</span>:   <span class="t-str">"openai/gpt-5.4-mini"</span>,
+  <span class="t-str">"analise"</span>:   <span class="t-str">"anthropic/claude-sonnet-4-5"</span>,
+  <span class="t-str">"relatorio"</span>: <span class="t-str">"google/gemini-2.5-pro"</span>,
+}
+<span class="t-fn">Agent</span>(<span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenRouter</span>(<span class="t-mod">id</span><span class="t-key">=</span>modelos[tipo]))</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Quando usar</div>
+      <h2>OpenRouter vs SDK direto</h2>
+      <table class="cmp">
+        <thead><tr><th></th><th>SDK direto</th><th>OpenRouter</th></tr></thead>
+        <tbody>
+          <tr><td>Chaves</td><td>Uma por provedor</td><td><b>Uma única</b></td></tr>
+          <tr><td>Billing</td><td>Por provedor</td><td><b>Centralizado</b></td></tr>
+          <tr><td>Modelos</td><td>Só do provedor</td><td><b>300+</b></td></tr>
+          <tr><td>Latência</td><td>Menor</td><td>+10–50ms (proxy)</td></tr>
+          <tr><td>Quando</td><td>Produção com modelo fixo</td><td>Experimentação, multi-modelo, fallback</td></tr>
+        </tbody>
+      </table>
+      <p class="lead muted" style="margin-top:16px">Modelos <code>:free</code> (com rate limit) são ótimos para desenvolver sem gastar créditos.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>Uma chave e um endpoint para 300+ modelos, formato <code>provedor/modelo</code>.</span></li>
+        <li><span class="n">✓</span><span>Fallback automático e roteamento por tipo de tarefa (custo × capacidade).</span></li>
+        <li><span class="n">✓</span><span>SDK direto para produção fixa; OpenRouter para experimentar e comparar.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">OmniRoute</b>: o gateway self-hosted, local-first.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

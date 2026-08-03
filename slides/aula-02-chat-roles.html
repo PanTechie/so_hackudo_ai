@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 02 — Chat, Roles, Temperatura · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="02 · CHAT & ROLES">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 02 · Conversas</div>
+      <h1>Chat, roles<br>&amp; temperatura</h1>
+      <p class="sub">System / user / assistant, memória, thinking e busca.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>02 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Os três papéis</div>
+      <h2>Toda conversa é uma <span class="em">lista de mensagens</span></h2>
+      <div class="cards">
+        <div class="card"><span class="tag">system</span><h3>O diretor</h3><p>Comportamento e restrições. No Agno: <code>description</code> + <code>instructions</code>.</p></div>
+        <div class="card"><span class="tag">user</span><h3>Quem pergunta</h3><p>O humano. É o que você passa para <code>run()</code> / <code>print_response()</code>.</p></div>
+        <div class="card"><span class="tag">assistant</span><h3>O modelo</h3><p>Respostas anteriores. Reenviadas a cada chamada para o modelo "lembrar".</p></div>
+      </div>
+      <p class="lead muted" style="margin-top:18px">O Agno gerencia esse array automaticamente — você não monta na mão.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa · exemplos/dia02/chat.py</div>
+      <h2>Chat com memória de conversa</h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>chat.py</span></div>
+<pre><code>agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(
+    <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-5.4-mini"</span>),
+    <span class="t-mod">description</span><span class="t-key">=</span><span class="t-str">"Analista blue team. Estruture: severidade, análise, ações."</span>,
+    <span class="t-mod">add_history_to_context</span><span class="t-key">=</span><span class="t-key">True</span>,   <span class="t-com"># inclui o histórico no contexto</span>
+    <span class="t-mod">num_history_runs</span><span class="t-key">=</span><span class="t-num">10</span>,          <span class="t-com"># quantas trocas lembrar</span>
+    <span class="t-mod">markdown</span><span class="t-key">=</span><span class="t-key">True</span>,
+)
+agente.<span class="t-fn">cli_app</span>(<span class="t-mod">markdown</span><span class="t-key">=</span><span class="t-key">True</span>)  <span class="t-com"># loop de chat no terminal</span></code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Sem <code>add_history_to_context=True</code> o agente é amnésico — cada mensagem começa do zero.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Temperatura</div>
+      <h2>Controlando a <span class="em">aleatoriedade</span></h2>
+      <table class="cmp">
+        <thead><tr><th>Faixa</th><th>Comportamento</th><th>Uso em segurança</th></tr></thead>
+        <tbody>
+          <tr><td><b>0.0 – 0.3</b></td><td>Determinístico</td><td>Classificação, triagem, código, relatórios</td></tr>
+          <tr><td><b>0.5 – 0.7</b></td><td>Equilibrado</td><td>Explicações, resumos, conversa</td></tr>
+          <tr><td><b>0.8 – 1.2</b></td><td>Criativo</td><td>Brainstorm, cenários de tabletop</td></tr>
+        </tbody>
+      </table>
+      <p class="lead muted" style="margin-top:16px">Triagem quer resultado <b class="ink">reproduzível</b> → temperatura baixa. Tabletop quer variedade → temperatura alta.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Modo thinking · reasoning=True</div>
+      <h2>Pensar antes de <span class="em">responder</span></h2>
+      <div class="split">
+        <div>
+          <p class="lead">O modelo decompõe o problema, considera hipóteses e só então conclui. Mais preciso em incidentes complexos — porém mais lento e mais caro (paga os tokens de "pensamento").</p>
+        </div>
+        <table class="cmp">
+          <thead><tr><th>Tarefa</th><th>Config</th></tr></thead>
+          <tbody>
+            <tr><td>Triagem de 1000 alertas</td><td>mini, sem reasoning</td></tr>
+            <tr><td>Log complexo</td><td>gpt-5.4</td></tr>
+            <tr><td>Isolar o sistema?</td><td><b>reasoning=True</b></td></tr>
+            <tr><td>Cadeia de ataque</td><td>gpt-5.5 + <b>reasoning</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Web search · exemplos/dia02/search_agent.py</div>
+      <h2>Furar o <span class="em">knowledge cutoff</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>search_agent.py</span></div>
+<pre><code><span class="t-key">from</span> agno.tools.websearch <span class="t-key">import</span> WebSearchTools
+
+agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(
+    <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-5.4-mini"</span>),
+    <span class="t-mod">tools</span><span class="t-key">=</span>[<span class="t-fn">WebSearchTools</span>()],   <span class="t-com"># busca na web</span>
+    <span class="t-mod">instructions</span><span class="t-key">=</span>[<span class="t-str">"Cite as fontes"</span>, <span class="t-str">"Priorize NIST, MITRE, CVE.org"</span>],
+)
+agente.<span class="t-fn">print_response</span>(<span class="t-str">"CVEs críticas (CVSS≥9) dos últimos 60 dias em Linux?"</span>)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">O agente decide buscar, executa no DuckDuckGo e sintetiza — ideal para CVEs e IOCs recentes.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span><b>system / user / assistant</b> por baixo de toda conversa.</span></li>
+        <li><span class="n">✓</span><span>Memória de chat com <code>add_history_to_context=True</code> + <code>num_history_runs</code>.</span></li>
+        <li><span class="n">✓</span><span>Temperatura por tarefa; <code>reasoning=True</code> para decisões; <code>WebSearchTools</code> para dados atuais.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Prompt Engineering</b>: prompts eficazes, saída estruturada e arquivos.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

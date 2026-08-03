@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 11 — MCP + FastMCP · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="11 · MCP">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 11 · Integração</div>
+      <h1>MCP +<br>FastMCP</h1>
+      <p class="sub">O padrão que conecta qualquer agente a qualquer ferramenta.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>11 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Model Context Protocol</div>
+      <h2>Uma implementação, <span class="em">todos os clientes</span></h2>
+      <p class="lead">Padrão aberto criado pela Anthropic (nov/2024). Antes, cada integração era bespoke. Hoje, qualquer ferramenta que fale MCP serve Claude Code, Cursor, Agno, LangChain…</p>
+      <div class="diagram mt-4">
+        <div class="node"><div class="t">Claude · Cursor · Agno</div><strong>Clientes</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">Uma vez</div><strong>Servidor MCP</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">SIEM · APIs · arquivos</div><strong>Ferramenta</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Os três primitivos</div>
+      <h2>Tools, Resources e Prompts</h2>
+      <div class="cards">
+        <div class="card"><span class="tag">Tools</span><h3>Ações</h3><p>Funções que o agente chama (como POST). <code>@mcp.tool</code></p></div>
+        <div class="card"><span class="tag">Resources</span><h3>Dados</h3><p>Conteúdo que o agente lê (como GET). <code>@mcp.resource(...)</code></p></div>
+        <div class="card"><span class="tag">Prompts</span><h3>Templates</h3><p>Instruções reutilizáveis. <code>@mcp.prompt</code></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">FastMCP · uv add fastmcp</div>
+      <h2>Servidor MCP em <span class="em">minutos</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>soc_mcp_server.py</span></div>
+<pre><code><span class="t-key">from</span> fastmcp <span class="t-key">import</span> FastMCP
+
+mcp <span class="t-key">=</span> <span class="t-fn">FastMCP</span>(<span class="t-str">"SOC Tools 🛡️"</span>)
+
+<span class="t-mod">@mcp.tool</span>
+<span class="t-key">def</span> <span class="t-fn">verificar_ip_abuseipdb</span>(ip: <span class="t-fn">str</span>) -&gt; <span class="t-fn">str</span>:
+    <span class="t-str">"""Reputação de um IP no AbuseIPDB."""</span>
+    ...
+
+<span class="t-key">if</span> __name__ <span class="t-key">==</span> <span class="t-str">"__main__"</span>:
+    mcp.<span class="t-fn">run</span>()   <span class="t-com"># stdio — compatível com Claude Code, Cursor…</span></code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Type hints + docstring → schema, validação e docs gerados automaticamente. Alimenta ~70% dos servidores MCP.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Conectando</div>
+      <h2>No Claude Code e no <span class="em">Agno</span></h2>
+      <div class="split">
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>Claude Code</span></div>
+<pre><code><span class="t-key">$</span> claude mcp add soc-tools -- \
+    uv run python soc_mcp_server.py</code></pre>
+        </div>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>Agno · uv add mcp</span></div>
+<pre><code><span class="t-key">from</span> agno.tools.mcp <span class="t-key">import</span> MCPTools
+
+<span class="t-key">async with</span> <span class="t-fn">MCPTools</span>(
+    <span class="t-mod">command</span><span class="t-key">=</span><span class="t-str">"uv run python soc_mcp_server.py"</span>
+) <span class="t-key">as</span> soc:
+    agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(<span class="t-mod">tools</span><span class="t-key">=</span>[soc])
+    <span class="t-key">await</span> agente.<span class="t-fn">aprint_response</span>(<span class="t-str">"Cheque o IP…"</span>)</code></pre>
+        </div>
+      </div>
+      <p class="lead muted" style="margin-top:14px">Agno 2.x: MCP é uma tool (<code>MCPTools</code>) usada como async context manager — não existe parâmetro <code>mcp_servers</code>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="build stagger">
+      <div class="kicker" style="color:var(--terra-soft)"><span class="hammer">🔨</span> Construindo o PanHacker</div>
+      <h2>recon-mcp: OSINT como servidor</h2>
+      <p class="lead" style="max-width:64ch">A tool de IP da aula 4 vira um <b class="ink">servidor MCP dedicado</b> (recon-mcp) com Shodan, Censys, IPinfo, AbuseIPDB, Netlas e DNSDumpster — consumido pelos agentes de reconhecimento.</p>
+      <div class="todo">
+        <div><span class="box done"></span><span>Team, Workflow e AgentOS <span class="muted">(aulas 5–6)</span></span></div>
+        <div><span class="box done"></span><span><b class="ink">Hoje:</b> empacotar as tools de OSINT como servidor <b class="ink">FastMCP</b></span></div>
+        <div><span class="box"></span><span>Próximo: docs sempre atuais com Context7</span></div>
+        <div><span class="box"></span><span>No projeto final: HexStrike como segundo sidecar MCP</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>MCP: um padrão, Tools/Resources/Prompts, todos os clientes.</span></li>
+        <li><span class="n">✓</span><span><b>FastMCP</b> cria servidores a partir de funções Python anotadas.</span></li>
+        <li><span class="n">✓</span><span>Conecta no Claude Code (<code>claude mcp add</code>) e no Agno (<code>MCPTools</code>, <code>uv add mcp</code>).</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Context7</b>: documentação sempre atualizada para agentes de código.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

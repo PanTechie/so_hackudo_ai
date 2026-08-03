@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 15 — Graphify · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="15 · GRAPHIFY">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 15 · Metodologia</div>
+      <h1>Graphify</h1>
+      <p class="sub">O codebase como grafo de conhecimento consultável.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>15 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O problema</div>
+      <h2>Reler tudo é <span class="em">lento, caro e impreciso</span></h2>
+      <p class="lead">Num repositório grande, o agente lê muitos arquivos para entender o contexto. O Graphify faz esse trabalho <b class="ink">uma vez</b>, cria uma representação estruturada, e o agente consulta o grafo em vez de reler o código.</p>
+      <div class="diagram mt-4">
+        <div class="node"><div class="t">Pasta</div><strong>código · SQL · docs · PDFs</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">Graphify</div><strong>grafo</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">Agente</div><strong>consulta</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa</div>
+      <h2>Mapear e <span class="em">consultar</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>Claude Code</span></div>
+<pre><code><span class="t-key">$</span> uv tool install graphifyy
+<span class="t-key">$</span> graphify install
+<span class="t-key">$</span> /graphify .            <span class="t-com"># mapeia o projeto</span>
+
+<span class="t-key">$</span> /graphify query <span class="t-str">"o que conecta autenticação ao banco?"</span>
+<span class="t-key">$</span> /graphify path <span class="t-str">"UserService"</span> <span class="t-str">"DatabasePool"</span>
+<span class="t-key">$</span> /graphify explain <span class="t-str">"RateLimiter"</span></code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Gera <code>graph.html</code> (visual interativo), <code>GRAPH_REPORT.md</code> e <code>graph.json</code> (consultável sem reler os arquivos).</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Aplicações em segurança</div>
+      <h2>Perguntas que <span class="em">um blue team</span> faz</h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>recon de codebase</span></div>
+<pre><code><span class="t-key">$</span> /graphify ./infra
+<span class="t-key">$</span> /graphify query <span class="t-str">"quais serviços têm acesso direto ao banco?"</span>
+<span class="t-key">$</span> /graphify query <span class="t-str">"onde credenciais são passadas como argumento?"</span>
+<span class="t-key">$</span> /graphify query <span class="t-str">"quais endpoints não têm validação de auth?"</span></code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Mapeamento de superfície de ataque de um repositório — em linguagem natural.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Privacidade</div>
+      <h2>O código <span class="em">não sai</span> da sua máquina</h2>
+      <p class="lead">O código é processado <b class="ink">localmente via tree-sitter</b> — nenhuma linha vai para a API do modelo. Apenas docs, PDFs e imagens passam pelo modelo. Crítico para repositórios sensíveis.</p>
+      <div class="code mt-4" style="max-width:680px">
+        <div class="bar"><i></i><i></i><i></i><span>para toda a equipe</span></div>
+<pre><code><span class="t-key">$</span> graphify install --project
+<span class="t-key">$</span> git add .claude/skills/graphify/ &amp;&amp; git commit -m <span class="t-str">"skill Graphify"</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>Graphify transforma uma pasta em grafo consultável — o agente para de reler tudo.</span></li>
+        <li><span class="n">✓</span><span><code>/graphify query · path · explain</code> para navegar dependências.</span></li>
+        <li><span class="n">✓</span><span>Código processado local via tree-sitter — privacidade preservada.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">SDD + Harness Engineering</b> + <code>/code-review</code> e <code>/security-review</code>.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

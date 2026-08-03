@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 13 — FastAPI · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="13 · FASTAPI">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 13 · Backend</div>
+      <h1>FastAPI</h1>
+      <p class="sub">Servindo agentes como API REST — com streaming.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>13 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Por que FastAPI</div>
+      <h2>Quando outros sistemas <span class="em">consomem</span> seu agente</h2>
+      <p class="lead">SIEM, SOAR, dashboards, apps internos — todos falam HTTP. O AgentOS resolve o caso pronto; o FastAPI é quando você quer <b class="ink">controle total</b> das rotas.</p>
+      <div class="cards mt-4">
+        <div class="card"><span class="tag">Performance</span><h3>Starlette + async</h3><p>Um dos frameworks Python mais rápidos.</p></div>
+        <div class="card"><span class="tag">Validação</span><h3>Pydantic</h3><p>Type hints validam entrada e saída automaticamente.</p></div>
+        <div class="card"><span class="tag">Docs grátis</span><h3>/docs · /redoc</h3><p>Swagger e ReDoc gerados do seu código.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Mão na massa · api_agente.py</div>
+      <h2>Agente atrás de um <span class="em">endpoint</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>api_agente.py</span></div>
+<pre><code><span class="t-com"># cria o agente UMA vez, fora da rota</span>
+agente_soc <span class="t-key">=</span> <span class="t-fn">Agent</span>(<span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-4o-mini"</span>), ...)
+
+<span class="t-mod">@app.post</span>(<span class="t-str">"/analisar"</span>, <span class="t-mod">response_model</span><span class="t-key">=</span>AnaliseResponse)
+<span class="t-key">async def</span> <span class="t-fn">analisar_alerta</span>(request: AnaliseRequest):
+    resposta <span class="t-key">=</span> agente_soc.<span class="t-fn">run</span>(request.alerta, <span class="t-mod">stream</span><span class="t-key">=</span><span class="t-key">False</span>)
+    <span class="t-key">return</span> <span class="t-fn">AnaliseResponse</span>(<span class="t-mod">analise</span><span class="t-key">=</span>resposta.content)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px"><code>uv add "fastapi[standard]"</code> (já traz o uvicorn). Use <code>async</code> — chamadas ao modelo não devem bloquear o servidor.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Streaming · Server-Sent Events</div>
+      <h2>Resposta em tempo real</h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>api_streaming.py</span></div>
+<pre><code><span class="t-mod">@app.post</span>(<span class="t-str">"/analisar/stream"</span>)
+<span class="t-key">async def</span> <span class="t-fn">analisar_stream</span>(request: AnaliseRequest):
+    <span class="t-key">async def</span> <span class="t-fn">gerador</span>():
+        <span class="t-key">for</span> chunk <span class="t-key">in</span> agente.<span class="t-fn">run</span>(request.alerta, <span class="t-mod">stream</span><span class="t-key">=</span><span class="t-key">True</span>):
+            <span class="t-key">if</span> chunk.content:
+                <span class="t-key">yield</span> <span class="t-str">f"data: {json.dumps({'chunk': chunk.content})}\n\n"</span>
+    <span class="t-key">return</span> <span class="t-fn">StreamingResponse</span>(<span class="t-fn">gerador</span>(), <span class="t-mod">media_type</span><span class="t-key">=</span><span class="t-str">"text/event-stream"</span>)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:16px">Mesmo padrão SSE que o frontend (aula 7) consome via <code>fetch</code> + <code>getReader()</code>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="build stagger">
+      <div class="kicker" style="color:var(--terra-soft)"><span class="hammer">🔨</span> Construindo o PanHacker</div>
+      <h2>O backend que o frontend consome</h2>
+      <p class="lead" style="max-width:64ch">O PanHacker usa FastAPI com <code>lifespan</code> para montar o Team e expor <code>POST /chat/stream</code> — o endpoint SSE que a UI de referência vai consumir com streaming real.</p>
+      <div class="todo">
+        <div><span class="box done"></span><span>recon-mcp + agentes + modelos <span class="muted">(aulas 9–11)</span></span></div>
+        <div><span class="box done"></span><span><b class="ink">Hoje:</b> endpoint <code>/chat/stream</code> (SSE) + CORS para o frontend</span></div>
+        <div><span class="box"></span><span>Próximo: metodologia (skills, SDD, Harness) para construir com qualidade</span></div>
+        <div><span class="box"></span><span>No projeto final: juntar backend + MCP + Postgres + frontend</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>FastAPI serve agentes com validação Pydantic e docs automáticas em <code>/docs</code>.</span></li>
+        <li><span class="n">✓</span><span>Crie o agente uma vez (fora da rota / no <code>lifespan</code>); use <code>async</code>.</span></li>
+        <li><span class="n">✓</span><span>Streaming via <code>StreamingResponse</code> + SSE — consumido pelo frontend.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Skills + Superpowers</b>: metodologia para escalar IA com qualidade.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

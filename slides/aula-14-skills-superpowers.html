@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 14 — Skills + Superpowers · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="14 · SKILLS">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 14 · Metodologia</div>
+      <h1>Skills +<br>Superpowers</h1>
+      <p class="sub">Ensinar o agente a trabalhar do jeito certo.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>14 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O que é uma skill</div>
+      <h2>Um <span class="em">playbook</span> para o agente de código</h2>
+      <p class="lead">Diferente de um prompt solto, uma skill fica persistida no repositório, é carregada automaticamente quando relevante e define um <b class="ink">processo completo</b> — o quê, como, em que ordem, o que verificar.</p>
+      <ul class="checks mt-4">
+        <li><span class="n">→</span><span>Vive em <code>.claude/skills/</code> — versionada no Git, compartilhada com o time.</span></li>
+        <li><span class="n">→</span><span>Analogia blue team: é o playbook de IR, mas quem segue é o agente — e você auditou antes.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">skill-creator</div>
+      <h2>Criar skills sem escrever na <span class="em">mão</span></h2>
+      <p class="lead">O Claude Code traz uma skill que cria, edita, otimiza e mede outras skills. Ela pergunta <b class="ink">quando</b> disparar e <b class="ink">o que</b> fazer, gera o <code>SKILL.md</code> e afina a <code>description</code>.</p>
+      <div class="quote mt-4">
+        <p>A maior dor de uma skill não é o conteúdo — é ela não disparar quando deveria.</p>
+        <cite>— por isso a description é o ponto crítico, e dá para rodar evals do gatilho</cite>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Superpowers · framework de skills</div>
+      <h2>O agente <span class="em">para e pensa</span> antes de codar</h2>
+      <div class="diagram">
+        <div class="node"><div class="t">1</div><strong>Brainstorm</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">2</div><strong>Spec</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">3</div><strong>Plano</strong></div>
+        <span class="arrow">→</span>
+        <div class="node accent"><div class="t">4</div><strong>TDD</strong></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">5</div><strong>Review</strong></div>
+      </div>
+      <p class="lead muted" style="margin-top:22px">Em vez de gerar código na hora, ele entende o que você quer, propõe uma spec, cria um plano granular e executa com TDD (RED→GREEN→REFACTOR) e revisão.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">O que vem na caixa</div>
+      <h2>Skills incluídas</h2>
+      <table class="cmp">
+        <thead><tr><th>Skill</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><b>brainstorming</b></td><td>Refina a ideia por perguntas antes de qualquer código</td></tr>
+          <tr><td><b>writing-plans</b></td><td>Plano detalhado com tarefas de 2–5 min</td></tr>
+          <tr><td><b>test-driven-development</b></td><td>Ciclo RED-GREEN-REFACTOR obrigatório</td></tr>
+          <tr><td><b>systematic-debugging</b></td><td>4 fases até a causa-raiz</td></tr>
+          <tr><td><b>requesting-code-review</b></td><td>Checklist antes de pedir revisão</td></tr>
+          <tr><td><b>using-git-worktrees</b></td><td>Branch isolada por feature</td></tr>
+        </tbody>
+      </table>
+      <div class="code mt-4" style="max-width:640px">
+        <div class="bar"><i></i><i></i><i></i><span>Claude Code</span></div>
+<pre><code><span class="t-key">$</span> /plugin install superpowers@claude-plugins-official</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span>Skill = processo padronizado, versionado, que o agente carrega sozinho.</span></li>
+        <li><span class="n">✓</span><span><b>skill-creator</b> cria e mede skills — a <code>description</code> é o que faz disparar.</span></li>
+        <li><span class="n">✓</span><span><b>Superpowers</b>: brainstorming → spec → plano → TDD → review.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">Graphify</b>: o codebase como grafo de conhecimento.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>

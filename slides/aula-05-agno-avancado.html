@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 05 — Agno Avançado · PanHacker AI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/panhacker.css">
+</head>
+<body class="font-sans">
+<main class="deck" data-aula="05 · AGNO AVANÇADO">
+
+  <section class="slide cover">
+    <div class="brand"><span class="logo-dot">P</span><b>PanHacker&nbsp;AI</b><span>· blue team</span></div>
+    <div class="stagger">
+      <div class="kicker">Aula 05 · Orquestração</div>
+      <h1>Agno<br>avançado</h1>
+      <p class="sub">Reasoning, teams, knowledge (RAG) e workflows.</p>
+    </div>
+    <div class="foot"><span>Agentes de IA para Blue Teams</span><span>05 / série</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Reasoning</div>
+      <h2>O agente <span class="em">raciocina</span> antes de agir</h2>
+      <p class="lead">Com <code>reasoning=True</code>, o agente decompõe o problema, considera hipóteses e só então responde — raciocínio auditável, menos "pulos" para conclusões erradas.</p>
+      <div class="code mt-4" style="max-width:640px">
+        <div class="bar"><i></i><i></i><i></i><span>reasoning_agent.py</span></div>
+<pre><code>agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(
+    <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-5.6"</span>),
+    <span class="t-mod">instructions</span><span class="t-key">=</span>[<span class="t-str">"Considere hipóteses alternativas"</span>, <span class="t-str">"Indique confiança"</span>],
+    <span class="t-mod">reasoning</span><span class="t-key">=</span><span class="t-key">True</span>,   <span class="t-com"># raciocínio passo a passo</span>
+)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Teams</div>
+      <h2>Vários especialistas, como um <span class="em">SOC real</span></h2>
+      <table class="cmp">
+        <thead><tr><th>Modo</th><th>Como funciona</th><th>Quando</th></tr></thead>
+        <tbody>
+          <tr><td><b>route</b></td><td>Líder direciona ao especialista certo</td><td>Triagem de tipos de incidente</td></tr>
+          <tr><td><b>collaborate</b></td><td>Discutem até consenso</td><td>Múltiplas perspectivas</td></tr>
+          <tr><td><b>coordinate</b></td><td>Executam em paralelo, líder consolida</td><td>Investigação multi-fonte</td></tr>
+        </tbody>
+      </table>
+      <div class="code mt-4" style="max-width:720px">
+        <div class="bar"><i></i><i></i><i></i><span>team_soc.py</span></div>
+<pre><code>incident_commander <span class="t-key">=</span> <span class="t-fn">Team</span>(
+    <span class="t-mod">mode</span><span class="t-key">=</span>TeamMode.coordinate,
+    <span class="t-mod">model</span><span class="t-key">=</span><span class="t-fn">OpenAIChat</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"gpt-4o"</span>),   <span class="t-com"># líder mais capaz</span>
+    <span class="t-mod">members</span><span class="t-key">=</span>[analista_network, analista_endpoint, analista_ti],
+)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Knowledge · RAG</div>
+      <h2>Base de conhecimento <span class="em">própria</span></h2>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>agente_com_knowledge.py</span></div>
+<pre><code><span class="t-key">from</span> agno.knowledge.knowledge <span class="t-key">import</span> Knowledge
+<span class="t-key">from</span> agno.vectordb.lancedb <span class="t-key">import</span> LanceDb
+<span class="t-key">from</span> agno.knowledge.embedder.openai <span class="t-key">import</span> OpenAIEmbedder
+
+kb <span class="t-key">=</span> <span class="t-fn">Knowledge</span>(<span class="t-mod">vector_db</span><span class="t-key">=</span><span class="t-fn">LanceDb</span>(<span class="t-mod">table_name</span><span class="t-key">=</span><span class="t-str">"soc"</span>, <span class="t-mod">uri</span><span class="t-key">=</span><span class="t-str">"tmp/lancedb"</span>,
+        <span class="t-mod">embedder</span><span class="t-key">=</span><span class="t-fn">OpenAIEmbedder</span>(<span class="t-mod">id</span><span class="t-key">=</span><span class="t-str">"text-embedding-3-small"</span>)))
+kb.<span class="t-fn">insert</span>(<span class="t-mod">name</span><span class="t-key">=</span><span class="t-str">"SOC Docs"</span>, <span class="t-mod">path</span><span class="t-key">=</span><span class="t-str">"knowledge/"</span>, <span class="t-mod">skip_if_exists</span><span class="t-key">=</span><span class="t-key">True</span>)
+
+agente <span class="t-key">=</span> <span class="t-fn">Agent</span>(<span class="t-mod">knowledge</span><span class="t-key">=</span>kb, <span class="t-mod">search_knowledge</span><span class="t-key">=</span><span class="t-key">True</span>, ...)</code></pre>
+      </div>
+      <p class="lead muted" style="margin-top:14px">Playbooks, políticas, IOCs históricos — o agente consulta antes de responder. Agno 2.x: classe <code>Knowledge</code> + <code>.insert()</code>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Workflows</div>
+      <h2>Pipeline <span class="em">determinístico</span> com IA em cada passo</h2>
+      <div class="split narrow-left">
+        <table class="cmp">
+          <thead><tr><th></th><th>Agente</th><th>Workflow</th></tr></thead>
+          <tbody>
+            <tr><td>Fluxo</td><td>Dinâmico</td><td><b>Predefinido</b></td></tr>
+            <tr><td>Auditoria</td><td>Difícil</td><td><b>Fácil</b></td></tr>
+            <tr><td>Uso</td><td>Investigação</td><td>Processo padrão</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="bar"><i></i><i></i><i></i><span>workflow_triagem.py</span></div>
+<pre><code>workflow <span class="t-key">=</span> <span class="t-fn">Workflow</span>(
+  <span class="t-mod">db</span><span class="t-key">=</span><span class="t-fn">SqliteDb</span>(<span class="t-mod">session_table</span><span class="t-key">=</span><span class="t-str">"triagem"</span>, ...),
+  <span class="t-mod">steps</span><span class="t-key">=</span>[
+    <span class="t-fn">Step</span>(<span class="t-mod">name</span><span class="t-key">=</span><span class="t-str">"classificacao"</span>, <span class="t-mod">executor</span><span class="t-key">=</span>exec_class),
+    <span class="t-fn">Step</span>(<span class="t-mod">name</span><span class="t-key">=</span><span class="t-str">"enriquecimento"</span>, <span class="t-mod">executor</span><span class="t-key">=</span>exec_enr),
+    <span class="t-fn">Step</span>(<span class="t-mod">name</span><span class="t-key">=</span><span class="t-str">"ticket"</span>, <span class="t-mod">executor</span><span class="t-key">=</span>exec_ticket),
+  ],
+)</code></pre>
+        </div>
+      </div>
+      <p class="lead muted" style="margin-top:14px">Agno 2.x: <code>Step</code> + <code>StepInput</code>/<code>StepOutput</code> — não mais a subclasse com <code>RunResponse</code>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="build stagger">
+      <div class="kicker" style="color:var(--terra-soft)"><span class="hammer">🔨</span> Construindo o PanHacker</div>
+      <h2>Orquestração: Team + Workflow</h2>
+      <p class="lead" style="max-width:64ch">O PanHacker roteia cada conversa a um especialista (Team <code>route</code>) e roda avaliações ponta a ponta (Workflow). Hoje você montou exatamente esses dois mecanismos.</p>
+      <div class="todo">
+        <div><span class="box done"></span><span>Tool de OSINT + memória <span class="muted">(aula 4)</span></span></div>
+        <div><span class="box done"></span><span><b class="ink">Hoje:</b> Team de especialistas + Workflow de triagem + Knowledge (RAG)</span></div>
+        <div><span class="box"></span><span>Próximo: expor tudo via <b class="ink">AgentOS</b> (aula 6)</span></div>
+        <div><span class="box"></span><span>Depois: OpenRouter, MCP, Postgres, frontend</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="stagger">
+      <div class="kicker">Recapitulando</div>
+      <h2>O que você leva desta aula</h2>
+      <ul class="checks">
+        <li><span class="n">✓</span><span><code>reasoning=True</code> para incidentes complexos e auditáveis.</span></li>
+        <li><span class="n">✓</span><span><b>Teams</b> (route/collaborate/coordinate) e <b>Knowledge</b> (RAG) com LanceDb.</span></li>
+        <li><span class="n">✓</span><span><b>Workflows</b> determinísticos com <code>Step</code> — pipeline auditável.</span></li>
+      </ul>
+      <p class="lead mt-7 muted">Próxima aula — <b class="em">AgentOS</b>: servindo os agentes via HTTP.</p>
+    </div>
+  </section>
+
+</main>
+<script src="assets/deck.js"></script>
+</body>
+</html>
